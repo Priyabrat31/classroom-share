@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Share Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 12% 18%, #e0e7ff 0%, transparent 45%),
+                  radial-gradient(circle at 88% 15%, #fce7f3 0%, transparent 42%),
+                  radial-gradient(circle at 50% 85%, #dbeafe 0%, transparent 50%),
+                  #f1f5f9;
+      background-attachment: fixed;
+    }
+
+    /* Glassmorphism Design Tokens */
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+    }
+
+    .glass-strong {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 48px rgba(15, 23, 42, 0.16);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .glass-card:active {
+      transform: scale(0.98);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Frosted Glass Header -->
+  <header class="glass sticky top-0 z-30 border-b border-white/60">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer select-none" onclick="handleSecretLogoTap()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-500/25">
+          CS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-slate-900 to-indigo-900 bg-clip-text text-transparent leading-tight">
+              Classroom Share
+            </h1>
+            <span id="roleBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 border border-white">
+              Smart Board View
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Files & Links • Auto-cleans after 7 days</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openBoardQrModal()" title="Smart Board QR Code"
+          class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/80 hover:bg-white text-indigo-700 border border-white/80 font-semibold text-sm shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm12 3h3m3 0h-3m0 0v-3m0 3v3"/>
+          </svg>
+          <span class="hidden sm:inline">Board QR</span>
+        </button>
+
+        <!-- Visible only when Admin is actively logged in -->
+        <button id="adminQuickBtn" onclick="openAdminPanel()"
+          class="hidden flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+          <span>Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Device-Locked Colleague Banner -->
+    <div id="lockedFolderBanner" class="hidden mb-5 px-4 py-3 rounded-2xl glass border-emerald-200/80 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+        <span class="text-slate-700">Device locked to <strong id="lockedNameDisplay" class="text-indigo-700">Folder</strong> for uploading</span>
+      </div>
+      <button onclick="viewAllFoldersAsGuest()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline shrink-0">
+        View All Folders
+      </button>
+    </div>
+
+    <!-- Breadcrumb & Refresh Bar -->
+    <nav class="flex items-center justify-between mb-5 gap-2">
+      <div class="flex items-center gap-2 text-sm sm:text-base font-semibold">
+        <button onclick="goHome()" class="text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          All Folders
+        </button>
+        <span id="breadcrumbSep" class="hidden text-slate-400">/</span>
+        <span id="currentFolderLabel" class="hidden text-slate-900 font-bold"></span>
+      </div>
+
+      <button onclick="refreshCurrentView()" class="text-sm font-semibold text-slate-600 hover:text-indigo-700 flex items-center gap-1.5 px-3.5 py-2 rounded-2xl glass transition">
+        <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: 12 COLLEAGUE FOLDERS GRID          -->
+    <!-- ========================================== -->
+    <section id="foldersView">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-slate-800">Select Folder</h2>
+        <span class="text-xs font-medium text-slate-500">Tap any folder to view or download</span>
+      </div>
+
+      <div id="folderGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <!-- 12 Folders injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: INSIDE A FOLDER                    -->
+    <!-- ========================================== -->
+    <section id="filesView" class="hidden">
+
+      <!-- Folder Frozen / Locked Notice (Feature #3) -->
+      <div id="frozenFolderAlert" class="hidden mb-5 p-4 rounded-3xl glass border-amber-300/80 flex items-center gap-3 text-amber-900">
+        <span class="text-xl">🔒</span>
+        <div class="text-sm">
+          <strong>This folder is currently locked by Admin.</strong>
+          <p class="text-xs text-amber-800/80">New uploads are paused, but you can still view and download existing files.</p>
+        </div>
+      </div>
+
+      <!-- Device Blocked Warning (Shown if someone opened a link claimed by another phone) -->
+      <div id="deviceBlockedAlert" class="hidden mb-5 p-4 rounded-3xl glass border-red-300/80 flex items-center gap-3 text-red-900">
+        <span class="text-xl">⛔</span>
+        <div class="text-sm">
+          <strong>Device Verification Failed</strong>
+          <p class="text-xs text-red-800/85">This upload link is already locked to another mobile device. Contact Admin (Priyabrat) to reset.</p>
+        </div>
+      </div>
+
+      <!-- Dual Upload & Link Share Panel (Visible only to authorized device or Admin) -->
+      <div id="uploadPanel" class="hidden mb-6 glass rounded-3xl p-4 sm:p-6">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 backdrop-blur-sm">
+            <button id="tabUploadFile" onclick="switchShareMode('file')"
+              class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
+              Upload File (Up to 2 GB)
+            </button>
+            <button id="tabShareLink" onclick="switchShareMode('link')"
+              class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Share Link (PPT / PDF / Web)
+            </button>
+          </div>
+          <span class="text-xs font-medium text-slate-500">
+            Folder: <strong id="uploadFolderName" class="text-indigo-700">Folder</strong>
+          </span>
+        </div>
+
+        <!-- MODE A: FILE UPLOADER -->
+        <div id="fileUploadMode">
+          <input type="file" id="fileInput" class="hidden" multiple onchange="handleFileSelect(event)" />
+
+          <div id="uploadReadyState" class="border-2 border-dashed border-indigo-300/80 bg-white/45 rounded-2xl p-6 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-1">Choose Files to Upload</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-4">PDF, PPTX, Images, Videos & Music • Auto-deletes after 7 days</p>
+            <button onclick="triggerFilePicker()"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition">
+              Choose & Upload File
+            </button>
+          </div>
+
+          <div id="uploadProgressState" class="hidden bg-white/60 rounded-2xl p-6 text-center">
+            <p id="uploadStatusText" class="text-sm font-bold text-indigo-700 mb-3">Uploading file...</p>
+            <div class="w-full max-w-md mx-auto bg-slate-200/80 rounded-full h-3.5 overflow-hidden mb-2 p-0.5">
+              <div id="uploadProgressBar" class="bg-gradient-to-r from-indigo-600 to-fuchsia-600 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <p id="uploadPercentText" class="text-xs font-semibold text-slate-600">0%</p>
+          </div>
+        </div>
+
+        <!-- MODE B: SHARE EXTERNAL LINK -->
+        <div id="linkShareMode" class="hidden bg-white/50 rounded-2xl p-5 border border-white/80">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Link Title (e.g. Unit 3 PPT)</label>
+              <input id="linkTitleInput" type="text" placeholder="Operating Systems Slides"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white/85 border border-slate-200/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Paste URL (Google Drive, Canva, PDF, etc.)</label>
+              <input id="linkUrlInput" type="url" placeholder="https://..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white/85 border border-slate-200/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="sm:col-span-2 flex items-end">
+              <button id="saveLinkBtn" onclick="handleShareLink()"
+                class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition">
+                Post Link
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Bar & Category Filters -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-4 py-2 rounded-2xl text-sm font-bold bg-indigo-600 text-white shadow-sm shrink-0">All</button>
+          <button onclick="setFilter('doc')" data-filter="doc" class="filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0">PDF & PPT</button>
+          <button onclick="setFilter('link')" data-filter="link" class="filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0">Links</button>
+          <button onclick="setFilter('image')" data-filter="image" class="filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0">Images</button>
+          <button onclick="setFilter('video')" data-filter="video" class="filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0">Videos</button>
+          <button onclick="setFilter('audio')" data-filter="audio" class="filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0">Music</button>
+        </div>
+
+        <div class="relative w-full md:w-64 shrink-0">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+          </svg>
+          <input id="searchInput" type="text" oninput="renderItems()" placeholder="Search files or links..."
+            class="w-full pl-10 pr-4 py-2 rounded-2xl glass text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div id="filesLoading" class="hidden py-14 text-center glass rounded-3xl text-slate-600 font-medium">
+        Loading folder contents...
+      </div>
+
+      <div id="emptyFolderState" class="hidden py-14 text-center glass rounded-3xl">
+        <p class="text-slate-700 font-bold text-base">Nothing shared in this folder yet</p>
+        <p class="text-xs text-slate-500 mt-1">Files and links uploaded here appear automatically for download.</p>
+      </div>
+
+      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Items injected dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="glass border-t border-white/60 py-4 px-4 text-center text-sm mt-12">
+    <a href="https://www.instagram.com/priyabrat_31?gwpx=M3lvdzRzNzVrbnk2" target="_blank" rel="noopener noreferrer"
+       class="inline-flex items-center gap-1.5 font-bold text-slate-700 hover:text-indigo-600 transition">
+      <span>Designed by Priyabrat</span>
+      <svg class="w-4 h-4 text-pink-600" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+      </svg>
+    </a>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: MEDIA PREVIEW (SMART BOARD)       -->
+  <!-- ========================================== -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-4xl w-full overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200/70 flex items-center justify-between gap-3">
+        <h3 id="previewTitle" class="font-bold text-slate-900 truncate">Preview</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewDownloadBtn" href="#" target="_blank" download
+             class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+            Download
+          </a>
+          <button onclick="closePreviewModal()" class="w-9 h-9 rounded-xl bg-slate-200/70 hover:bg-slate-300 text-slate-800 font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="previewBody" class="bg-slate-950 flex items-center justify-center max-h-[76vh] overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: QR CODE MODAL (BOARD & COLLEAGUES)-->
+  <!-- ========================================== -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-sm w-full p-6 text-center">
+      <h3 id="qrModalTitle" class="text-xl font-extrabold text-slate-900 mb-1">Classroom Board QR</h3>
+      <p id="qrModalDesc" class="text-xs text-slate-500 mb-4">Scan to open this classroom hub.</p>
+      <div id="qrcodeContainer" class="flex justify-center p-4 bg-white rounded-2xl border border-slate-200/80 shadow-inner mb-4"></div>
+      <button onclick="closeQrModal()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: HIDDEN ADMIN LOGIN GATE           -->
+  <!-- ========================================== -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-sm w-full p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Admin Verification</h3>
+        <button onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-xl bg-slate-200/70 text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Restricted access. Enter Admin credentials to continue.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+          <input id="adminUserInput" type="text" placeholder="Username"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input id="adminPassInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') verifyAdminLogin()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button onclick="verifyAdminLogin()"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-md">
+          Unlock Admin Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 4: FULL ADMIN CONTROL CENTER         -->
+  <!-- ========================================== -->
+  <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-strong rounded-3xl max-w-2xl w-full p-5 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/80">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Admin Control Center</h3>
+          <p class="text-xs text-slate-500">Logged in as <strong>Pinku</strong></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs">Logout</button>
+          <button onclick="closeAdminPanel()" class="w-8 h-8 rounded-xl bg-slate-200/70 text-slate-700 font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+        <button onclick="switchAdminTab('links')" data-admintab="links"
+          class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0">
+          1. Device-Locked Links & QR
+        </button>
+        <button onclick="switchAdminTab('folders')" data-admintab="folders"
+          class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 text-slate-700 shrink-0">
+          2. Folders & Lock Toggle
+        </button>
+        <button onclick="switchAdminTab('upload')" data-admintab="upload"
+          class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 text-slate-700 shrink-0">
+          3. Direct Admin Upload
+        </button>
+        <button onclick="switchAdminTab('setup')" data-admintab="setup"
+          class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 text-slate-700 shrink-0">
+          4. GitHub Token Setup
+        </button>
+      </div>
+
+      <!-- TAB 1: DEVICE-LOCKED COLLEAGUE LINKS & QR CODES -->
+      <div id="adminTab-links" class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-950">
+          <strong>How Device Lock Works:</strong> Each link below contains a unique invite key. The <strong>first phone</strong> that opens it locks that folder to that specific device—blocking any second friend from uploading even if the link is forwarded.
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Select Colleague Folder</label>
+          <select id="adminPersonSelect" onchange="refreshSelectedPersonLink()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-800">
+          </select>
+        </div>
+
+        <div class="bg-white/80 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">Device Lock Status:</span>
+            <span id="deviceLockStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Checking...</span>
+          </div>
+
+          <input id="adminPersonLinkInput" type="text" readonly
+            class="w-full px-3 py-2 text-xs bg-slate-100 rounded-xl border border-slate-200 text-slate-600 font-mono" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="copyAdminPersonLink()"
+              class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+              Copy Upload Link
+            </button>
+            <button onclick="showPersonQrCode()"
+              class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+              Show Personal QR
+            </button>
+            <button onclick="resetPersonDeviceLock()"
+              class="py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">
+              Reset Device Lock
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANAGE FOLDERS (CREATE, RENAME, DELETE, FREEZE LOCK) -->
+      <div id="adminTab-folders" class="hidden space-y-4">
+        <div class="flex gap-2">
+          <input id="adminNewFolderInput" type="text" placeholder="New folder name..."
+            class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm" />
+          <button onclick="adminCreateFolder()"
+            class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shrink-0">
+            + Add Folder
+          </button>
+        </div>
+
+        <div id="adminFolderManageList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <!-- Folder management rows injected here -->
+        </div>
+      </div>
+
+      <!-- TAB 3: DIRECT ADMIN UPLOAD TO ANY FOLDER -->
+      <div id="adminTab-upload" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Choose Destination Folder</label>
+          <select id="adminUploadFolderSelect"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-800">
+          </select>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white/80 border border-slate-200 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Upload File (Up to 2 GB)</h4>
+          <input id="adminDirectFileInput" type="file" multiple
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          <button id="adminDirectUploadBtn" onclick="handleAdminDirectUpload()"
+            class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+            Upload Selected File(s) Now
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white/80 border border-slate-200 space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Post External Link</h4>
+          <input id="adminDirectLinkTitle" type="text" placeholder="Link Title (e.g. Exam Timetable PDF)"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
+          <input id="adminDirectLinkUrl" type="url" placeholder="https://..."
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs" />
+          <button onclick="handleAdminDirectLink()"
+            class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs">
+            Post Link to Folder
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: ONE-TIME GITHUB TOKEN CONFIGURATION -->
+      <div id="adminTab-setup" class="hidden space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">GitHub Username</label>
+            <input id="cfgOwner" type="text" placeholder="e.g. priyabrat31"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Repository Name</label>
+            <input id="cfgRepo" type="text" placeholder="e.g. classroom-share"
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">GitHub Personal Access Token</label>
+          <input id="cfgToken" type="password" placeholder="github_pat_..."
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm" />
+        </div>
+
+        <button onclick="saveAdminGitHubConfig()"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-bold text-sm shadow-md">
+          Save & Sync Configuration
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 5: MOVE ITEM BETWEEN FOLDERS         -->
+  <!-- ========================================== -->
+  <div id="moveItemModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-sm w-full p-6">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">Move Item to Another Folder</h3>
+      <p id="moveItemLabel" class="text-xs text-slate-500 mb-4 truncate">Select destination folder</p>
+      <select id="moveDestFolderSelect"
+        class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-bold text-slate-800 mb-4">
+      </select>
+      <div class="flex gap-2">
+        <button onclick="closeMoveModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-200/80 text-slate-800 font-semibold text-sm">Cancel</button>
+        <button id="confirmMoveBtn" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Move Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 6: CONFIRM DELETE                    -->
+  <!-- ========================================== -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-strong rounded-3xl max-w-sm w-full p-6 text-center">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">Delete Item?</h3>
+      <p id="confirmDeleteText" class="text-xs text-slate-600 mb-5">This will remove the item immediately.</p>
+      <div class="flex gap-2">
+        <button onclick="closeConfirmDelete()" class="flex-1 py-2.5 rounded-2xl bg-slate-200/80 text-slate-800 font-semibold text-sm">Cancel</button>
+        <button id="confirmDeleteActionBtn" class="flex-1 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 12 PRE-LOADED CLASSROOM FOLDERS
+    // ==========================================
+    const INITIAL_FOLDERS = [
+      "Priyabrat",
+      "Umesh",
+      "Brajesh",
+      "Tapan",
+      "Sumant",
+      "Bikash",
+      "Sonali",
+      "Subhasree Subhalaxmi",
+      "Subhasree Pani",
+      "Sweta",
+      "School Staff",
+      "Common Folder"
+    ];
+
+    const ADMIN_USER = "Pinku";
+    const ADMIN_PASS = "Pinku@31";
+    const SYSTEM_TAG = "system-config";
+
+    let config = {
+      owner: "",
+      repo: "",
+      token: "",
+      lockedFolder: "",
+      inviteKey: ""
+    };
+
+    // Shared system state synced via GitHub Release (`system-config`)
+    let systemState = {
+      folders: [...INITIAL_FOLDERS],
+      frozenFolders: [],     // Feature #3: Locked/read-only folders
+      deviceLocks: {}        // { "Umesh": { key: "k_123", deviceId: "dev_abc" } }
+    };
+
+    let systemReleaseObj = null;
+    let isAdminLoggedIn = sessionStorage.getItem("cs_admin_auth") === "true";
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    let browseAllOverride = false;
+    let currentFolder = null;
+    let currentRelease = null;
+    let combinedItems = [];
+    let activeFilter = "all";
+    let isCurrentDeviceVerified = false;
+
+    // Generate or retrieve permanent unique Device Fingerprint ID for this phone/browser
+    function getDeviceId() {
+      let devId = localStorage.getItem("cs_device_id");
+      if (!devId) {
+        devId = "dev_" + Math.random().toString(36).substring(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem("cs_device_id", devId);
+      }
+      return devId;
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await initApp();
+    });
+
+    // Keyboard shortcut Ctrl+Shift+A also opens hidden Admin Login
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        triggerAdminAccess();
+      }
+    });
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        info: "bg-slate-900/95 text-white border-white/15",
+        success: "bg-emerald-600/95 text-white border-emerald-400/30",
+        error: "bg-red-600/95 text-white border-red-400/30"
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // Secret 5-tap trigger on CS Logo
+    function handleSecretLogoTap() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1600);
+
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        triggerAdminAccess();
+        return;
+      }
+
+      if (config.lockedFolder && !browseAllOverride) {
+        openFolder(config.lockedFolder);
+      } else {
+        goHome();
+      }
+    }
+
+    function triggerAdminAccess() {
+      if (isAdminLoggedIn) {
+        openAdminPanel();
+      } else {
+        document.getElementById("adminUserInput").value = "";
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminLoginModal").classList.remove("hidden");
+      }
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+    }
+
+    function verifyAdminLogin() {
+      const u = document.getElementById("adminUserInput").value.trim();
+      const p = document.getElementById("adminPassInput").value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem("cs_admin_auth", "true");
+        closeAdminLoginModal();
+        updateHeaderBadges();
+        openAdminPanel();
+        showToast("Welcome Admin Pinku!", "success");
+      } else {
+        showToast("Invalid username or password.", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem("cs_admin_auth");
+      closeAdminPanel();
+      updateHeaderBadges();
+      if (currentFolder) openFolder(currentFolder);
+      showToast("Logged out of Admin mode.", "info");
+    }
+
+    async function initApp() {
+      // 1. Parse Magic Setup Link (#setup=...)
+      const hash = window.location.hash.substring(1);
+      if (hash.startsWith("setup=")) {
+        try {
+          const decoded = JSON.parse(atob(decodeURIComponent(hash.replace("setup=", ""))));
+          if (decoded.owner && decoded.repo) {
+            localStorage.setItem("cs_config", JSON.stringify({
+              owner: decoded.owner,
+              repo: decoded.repo,
+              token: decoded.token || "",
+              lockedFolder: decoded.lockedFolder || "",
+              inviteKey: decoded.inviteKey || ""
+            }));
+            history.replaceState(null, "", window.location.pathname);
+          }
+        } catch (e) {
+          console.error("Invalid link payload");
+        }
+      }
+
+      // 2. Load saved device config
+      const saved = localStorage.getItem("cs_config");
+      if (saved) {
+        config = JSON.parse(saved);
+      }
+
+      // 3. Auto-detect GitHub Pages owner & repo from URL
+      if (!config.owner && window.location.hostname.endsWith(".github.io")) {
+        config.owner = window.location.hostname.split(".")[0];
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        if (parts.length > 0) config.repo = parts[0];
+      }
+
+      // 4. Sync shared folders, lock toggles, and device locks from GitHub
+      await syncSystemState();
+
+      // 5. Verify Device Lock if colleague opened a personal link
+      if (config.lockedFolder && config.token) {
+        await verifyAndClaimDeviceLock(config.lockedFolder, config.inviteKey);
+      }
+
+      updateHeaderBadges();
+
+      if (config.lockedFolder) {
+        openFolder(config.lockedFolder);
+      } else {
+        renderFolders();
+      }
+    }
+
+    // Sync shared folder list, frozen status, and device locks across all devices
+    async function syncSystemState() {
+      if (!config.owner || !config.repo) return;
+      const headers = { "Accept": "application/vnd.github+json" };
+      if (config.token) headers["Authorization"] = `Bearer ${config.token}`;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/tags/${SYSTEM_TAG}`, {
+          headers,
+          cache: "no-store"
+        });
+        if (res.ok) {
+          systemReleaseObj = await res.json();
+          const match = (systemReleaseObj.body || "").match(/<!--SYS_JSON:(.*?)-->/s);
+          if (match) {
+            const parsed = JSON.parse(match[1]);
+            if (Array.isArray(parsed.folders) && parsed.folders.length > 0) {
+              systemState.folders = parsed.folders;
+            }
+            systemState.frozenFolders = parsed.frozenFolders || [];
+            systemState.deviceLocks = parsed.deviceLocks || {};
+          }
+        }
+      } catch (e) {
+        console.warn("Using default folder list");
+      }
+    }
+
+    async function saveSystemStateToGitHub() {
+      if (!config.owner || !config.repo || !config.token) {
+        throw new Error("Admin GitHub Token is required to save changes.");
+      }
+
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${config.token}`,
+        "Content-Type": "application/json"
+      };
+
+      const bodyText = `Classroom Share System Metadata (Do not delete)\n\n<!--SYS_JSON:${JSON.stringify(systemState)}-->`;
+
+      if (!systemReleaseObj) {
+        const check = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/tags/${SYSTEM_TAG}`, {
+          headers,
+          cache: "no-store"
+        });
+        if (check.ok) systemReleaseObj = await check.json();
+      }
+
+      if (systemReleaseObj) {
+        const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/${systemReleaseObj.id}`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ body: bodyText })
+        });
+        if (!res.ok) throw new Error("Failed to sync system state");
+        systemReleaseObj = await res.json();
+      } else {
+        const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            tag_name: SYSTEM_TAG,
+            name: "System Configuration",
+            body: bodyText
+          })
+        });
+        if (!res.ok) throw new Error("Failed to initialize system config");
+        systemReleaseObj = await res.json();
+      }
+    }
+
+    // Bind colleague's folder to the very first mobile device that opens their invite link
+    async function verifyAndClaimDeviceLock(folderName, inviteKey) {
+      const myDeviceId = getDeviceId();
+      const record = systemState.deviceLocks[folderName];
+
+      // Case A: First time claiming this key on this phone
+      if (!record || (inviteKey && record.key !== inviteKey && !record.deviceId)) {
+        systemState.deviceLocks[folderName] = {
+          key: inviteKey || "default",
+          deviceId: myDeviceId,
+          claimedAt: new Date().toISOString()
+        };
+        try {
+          await saveSystemStateToGitHub();
+          isCurrentDeviceVerified = true;
+          showToast(`Device verified & locked to ${folderName}!`, "success");
+        } catch (e) {
+          isCurrentDeviceVerified = true;
+        }
+        return;
+      }
+
+      // Case B: Already claimed — check if this is the same phone
+      if (record.deviceId === myDeviceId && (!inviteKey || record.key === inviteKey)) {
+        isCurrentDeviceVerified = true;
+      } else {
+        // Different device trying to reuse forwarded link!
+        isCurrentDeviceVerified = false;
+      }
+    }
+
+    function updateHeaderBadges() {
+      const badge = document.getElementById("roleBadge");
+      const adminBtn = document.getElementById("adminQuickBtn");
+      badge.classList.remove("hidden");
+
+      if (isAdminLoggedIn) {
+        adminBtn.classList.remove("hidden");
+        badge.textContent = "Admin: Pinku";
+        badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white";
+      } else {
+        adminBtn.classList.add("hidden");
+        if (config.lockedFolder && isCurrentDeviceVerified) {
+          badge.textContent = `${config.lockedFolder}'s Device`;
+          badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100/90 text-emerald-800 border border-emerald-200";
+        } else {
+          badge.textContent = "Smart Board View";
+          badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 border border-white";
+        }
+      }
+    }
+
+    function viewAllFoldersAsGuest() {
+      browseAllOverride = true;
+      goHome();
+    }
+
+    function renderFolders() {
+      const grid = document.getElementById("folderGrid");
+      const gradients = [
+        "from-indigo-500 to-blue-600",
+        "from-violet-500 to-purple-600",
+        "from-fuchsia-500 to-pink-600",
+        "from-emerald-500 to-teal-600",
+        "from-amber-500 to-orange-600",
+        "from-cyan-500 to-sky-600"
+      ];
+
+      grid.innerHTML = systemState.folders.map((name, idx) => {
+        const grad = gradients[idx % gradients.length];
+        const isFrozen = systemState.frozenFolders.includes(name);
+        return `
+          <button onclick="openFolder('${name.replace(/'/g, "\\'")}')"
+            class="glass-card rounded-3xl p-5 text-left flex flex-col justify-between group relative">
+            ${isFrozen ? `<span title="Folder Locked" class="absolute top-3.5 right-3.5 text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">🔒 Locked</span>` : ""}
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${grad} text-white flex items-center justify-center mb-4 shadow-md">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-snug line-clamp-2">${name}</div>
+              <div class="text-xs font-medium text-slate-500 mt-1">Tap to open</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function goHome() {
+      currentFolder = null;
+      document.getElementById("foldersView").classList.remove("hidden");
+      document.getElementById("filesView").classList.add("hidden");
+      document.getElementById("breadcrumbSep").classList.add("hidden");
+      document.getElementById("currentFolderLabel").classList.add("hidden");
+      document.getElementById("lockedFolderBanner").classList.add("hidden");
+      renderFolders();
+    }
+
+    function canUploadToFolder(folderName) {
+      if (!config.token) return false;
+      // Admin can always upload into every folder (even frozen ones)
+      if (isAdminLoggedIn) return true;
+      // Check if folder is frozen by Admin
+      if (systemState.frozenFolders.includes(folderName)) return false;
+      // Colleague must match their assigned folder AND pass device lock verification
+      if (config.lockedFolder) {
+        return config.lockedFolder.toLowerCase() === folderName.toLowerCase() && isCurrentDeviceVerified;
+      }
+      return false;
+    }
+
+    async function openFolder(folderName) {
+      currentFolder = folderName;
+      document.getElementById("foldersView").classList.add("hidden");
+      document.getElementById("filesView").classList.remove("hidden");
+      document.getElementById("breadcrumbSep").classList.remove("hidden");
+
+      const label = document.getElementById("currentFolderLabel");
+      label.textContent = folderName;
+      label.classList.remove("hidden");
+      document.getElementById("uploadFolderName").textContent = folderName;
+
+      // Banners logic
+      const lockedBanner = document.getElementById("lockedFolderBanner");
+      const frozenAlert = document.getElementById("frozenFolderAlert");
+      const blockedAlert = document.getElementById("deviceBlockedAlert");
+      const uploadPanel = document.getElementById("uploadPanel");
+
+      if (config.lockedFolder && isCurrentDeviceVerified) {
+        document.getElementById("lockedNameDisplay").textContent = config.lockedFolder;
+        lockedBanner.classList.remove("hidden");
+      } else {
+        lockedBanner.classList.add("hidden");
+      }
+
+      const isFrozen = systemState.frozenFolders.includes(folderName);
+      if (isFrozen && !isAdminLoggedIn) {
+        frozenAlert.classList.remove("hidden");
+      } else {
+        frozenAlert.classList.add("hidden");
+      }
+
+      // Show device blocked alert if colleague is viewing their assigned folder from an unauthorized second phone
+      if (config.lockedFolder && config.lockedFolder.toLowerCase() === folderName.toLowerCase() && !isCurrentDeviceVerified && !isAdminLoggedIn) {
+        blockedAlert.classList.remove("hidden");
+      } else {
+        blockedAlert.classList.add("hidden");
+      }
+
+      if (canUploadToFolder(folderName)) {
+        uploadPanel.classList.remove("hidden");
+      } else {
+        uploadPanel.classList.add("hidden");
+      }
+
+      document.getElementById("searchInput").value = "";
+      await fetchFolderContents();
+    }
+
+    function switchShareMode(mode) {
+      const fileTab = document.getElementById("tabUploadFile");
+      const linkTab = document.getElementById("tabShareLink");
+      const fileBox = document.getElementById("fileUploadMode");
+      const linkBox = document.getElementById("linkShareMode");
+
+      if (mode === "file") {
+        fileTab.className = "px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        linkTab.className = "px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        fileBox.classList.remove("hidden");
+        linkBox.classList.add("hidden");
+      } else {
+        linkTab.className = "px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 shadow-sm transition";
+        fileTab.className = "px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        linkBox.classList.remove("hidden");
+        fileBox.classList.add("hidden");
+      }
+    }
+
+    async function refreshCurrentView() {
+      const icon = document.getElementById("refreshIcon");
+      icon.classList.add("animate-spin");
+      await syncSystemState();
+      if (currentFolder) {
+        await fetchFolderContents();
+      } else {
+        renderFolders();
+      }
+      setTimeout(() => icon.classList.remove("animate-spin"), 400);
+    }
+
+    function getTagForFolder(folderName) {
+      return "folder-" + folderName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    }
+
+    function parseLinksFromReleaseBody(bodyText) {
+      if (!bodyText) return [];
+      const match = bodyText.match(/<!--LINKS_JSON:(.*?)-->/s);
+      if (!match) return [];
+      try {
+        const parsed = JSON.parse(match[1]);
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        return parsed.filter(item => (now - new Date(item.created_at).getTime()) < sevenDaysMs);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function fetchFolderContents() {
+      if (!config.owner || !config.repo) return;
+
+      const gridEl = document.getElementById("itemsGrid");
+      const loadingEl = document.getElementById("filesLoading");
+      const emptyEl = document.getElementById("emptyFolderState");
+
+      gridEl.innerHTML = "";
+      emptyEl.classList.add("hidden");
+      loadingEl.classList.remove("hidden");
+
+      const tag = getTagForFolder(currentFolder);
+      const headers = { "Accept": "application/vnd.github+json" };
+      if (config.token) headers["Authorization"] = `Bearer ${config.token}`;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/tags/${tag}`, {
+          headers,
+          cache: "no-store"
+        });
+
+        loadingEl.classList.add("hidden");
+
+        if (res.status === 404) {
+          currentRelease = null;
+          combinedItems = [];
+          emptyEl.classList.remove("hidden");
+          return;
+        }
+
+        if (!res.ok) throw new Error("Could not load folder");
+
+        currentRelease = await res.json();
+
+        const fileItems = (currentRelease.assets || []).map(asset => ({
+          kind: "file",
+          id: asset.id,
+          name: asset.name,
+          size: asset.size,
+          url: asset.browser_download_url,
+          created_at: asset.created_at,
+          category: getFileCategory(asset.name)
+        }));
+
+        const linkItems = parseLinksFromReleaseBody(currentRelease.body).map(link => ({
+          kind: "link",
+          id: link.id,
+          name: link.title,
+          url: link.url,
+          created_at: link.created_at,
+          category: "link"
+        }));
+
+        combinedItems = [...fileItems, ...linkItems].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderItems();
+      } catch (err) {
+        loadingEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+      }
+    }
+
+    function setFilter(type) {
+      activeFilter = type;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === type) {
+          btn.className = "filter-btn px-4 py-2 rounded-2xl text-sm font-bold bg-indigo-600 text-white shadow-sm shrink-0";
+        } else {
+          btn.className = "filter-btn px-4 py-2 rounded-2xl text-sm font-semibold glass text-slate-700 hover:bg-white shrink-0";
+        }
+      });
+      renderItems();
+    }
+
+    function getFileCategory(filename) {
+      const ext = filename.split(".").pop().toLowerCase();
+      if (["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext)) return "image";
+      if (["mp4", "webm", "mkv", "mov", "avi"].includes(ext)) return "video";
+      if (["mp3", "wav", "ogg", "m4a", "aac"].includes(ext)) return "audio";
+      return "doc";
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const k = 1024;
+      const sizes = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+    }
+
+    function getDaysLeft(createdAt) {
+      const created = new Date(createdAt).getTime();
+      const expiry = created + 7 * 24 * 60 * 60 * 1000;
+      const diff = Math.ceil((expiry - Date.now()) / (1000 * 60 * 60 * 24));
+      return Math.max(1, diff);
+    }
+
+    function renderItems() {
+      const gridEl = document.getElementById("itemsGrid");
+      const emptyEl = document.getElementById("emptyFolderState");
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      const filtered = combinedItems.filter(item => {
+        const matchesCat = activeFilter === "all" || item.category === activeFilter;
+        const matchesQuery = !query || item.name.toLowerCase().includes(query) || item.url.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      gridEl.innerHTML = filtered.map(item => {
+        const daysLeft = getDaysLeft(item.created_at);
+        const safeName = item.name.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const escapedName = item.name.replace(/'/g, "\\'");
+
+        const badgeStyles = {
+          doc: "from-blue-500 to-indigo-600",
+          link: "from-cyan-500 to-teal-600",
+          image: "from-emerald-500 to-green-600",
+          video: "from-purple-500 to-fuchsia-600",
+          audio: "from-amber-500 to-orange-600"
+        }[item.category];
+
+        const badgeText = {
+          doc: "DOC",
+          link: "URL",
+          image: "IMG",
+          video: "VID",
+          audio: "MP3"
+        }[item.category];
+
+        // Admin-only Move & Delete controls
+        const adminControls = isAdminLoggedIn ? `
+          <button onclick="openMoveModal('${item.kind}', '${item.id}', '${escapedName}')" title="Move to another folder"
+            class="p-2.5 rounded-2xl bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+            </svg>
+          </button>
+          <button onclick="requestDeleteItem('${item.kind}', '${item.id}', '${escapedName}')" title="Delete item"
+            class="p-2.5 rounded-2xl bg-red-50/90 hover:bg-red-100 text-red-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </button>
+        ` : "";
+
+        if (item.kind === "link") {
+          return `
+            <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+              <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${badgeStyles} text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                  ${badgeText}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 class="font-bold text-slate-900 text-sm sm:text-base break-words leading-snug">${safeName}</h4>
+                  <p class="text-xs text-indigo-600 truncate mt-0.5">${item.url}</p>
+                  <div class="text-[11px] text-amber-700 font-semibold mt-1">Shared Link • Expires in ${daysLeft}d</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                  class="flex-1 text-center py-2.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-bold text-sm shadow-sm transition">
+                  Open Link
+                </a>
+                <button onclick="copyTextValue('${item.url.replace(/'/g, "\\'")}')"
+                  class="py-2.5 px-3.5 rounded-2xl bg-white/85 hover:bg-white text-slate-700 border border-slate-200/80 font-semibold text-xs transition">
+                  Copy
+                </button>
+                ${adminControls}
+              </div>
+            </div>
+          `;
+        }
+
+        const canPreview = ["image", "video", "audio"].includes(item.category);
+        return `
+          <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${badgeStyles} text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                ${badgeText}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base break-words leading-snug">${safeName}</h4>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-medium mt-1">
+                  <span>${formatBytes(item.size)}</span>
+                  <span>•</span>
+                  <span class="text-amber-700 font-semibold">Deletes in ${daysLeft}d</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <a href="${item.url}" download="${safeName}" target="_blank"
+                class="flex-1 text-center py-2.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-sm transition">
+                Download
+              </a>
+              ${canPreview ? `
+                <button onclick="openPreview('${item.url}', '${escapedName}', '${item.category}')"
+                  class="py-2.5 px-4 rounded-2xl bg-white/85 hover:bg-white text-slate-800 border border-slate-200/80 font-semibold text-sm transition">
+                  Play / View
+                </button>
+              ` : ""}
+              ${adminControls}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyTextValue(text) {
+      navigator.clipboard.writeText(text);
+      showToast("Link copied to clipboard!", "success");
+    }
+
+    // ==========================================
+    // FILE UPLOAD & LINK SHARING LOGIC
+    // ==========================================
+    function triggerFilePicker() {
+      if (!canUploadToFolder(currentFolder)) {
+        showToast("Upload access is locked for this folder.", "error");
+        return;
+      }
+      document.getElementById("fileInput").click();
+    }
+
+    async function handleFileSelect(event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+
+      const readyState = document.getElementById("uploadReadyState");
+      const progressState = document.getElementById("uploadProgressState");
+      const statusText = document.getElementById("uploadStatusText");
+      const progressBar = document.getElementById("uploadProgressBar");
+      const percentText = document.getElementById("uploadPercentText");
+
+      readyState.classList.add("hidden");
+      progressState.classList.remove("hidden");
+
+      try {
+        const release = await getOrCreateFolderRelease(currentFolder);
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          statusText.textContent = `Uploading (${i + 1}/${files.length}): ${file.name}`;
+          progressBar.style.width = "0%";
+          percentText.textContent = "0%";
+
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const existing = (release.assets || []).find(a => a.name === safeName);
+          const finalName = existing ? `${Date.now().toString().slice(-4)}_${safeName}` : safeName;
+
+          await uploadAssetWithProgress(release.id, file, finalName, (pct) => {
+            progressBar.style.width = pct + "%";
+            percentText.textContent = pct + "%";
+          });
+        }
+
+        event.target.value = "";
+        showToast("Uploaded successfully!", "success");
+        await fetchFolderContents();
+      } catch (err) {
+        showToast("Upload failed: " + err.message, "error");
+      } finally {
+        progressState.classList.add("hidden");
+        readyState.classList.remove("hidden");
+      }
+    }
+
+    async function handleShareLink() {
+      if (!canUploadToFolder(currentFolder)) {
+        showToast("Upload access required.", "error");
+        return;
+      }
+
+      const titleInput = document.getElementById("linkTitleInput");
+      const urlInput = document.getElementById("linkUrlInput");
+      const btn = document.getElementById("saveLinkBtn");
+
+      const title = titleInput.value.trim();
+      let url = urlInput.value.trim();
+
+      if (!title || !url) {
+        showToast("Enter both title and URL.", "error");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      btn.disabled = true;
+      btn.textContent = "Posting...";
+
+      try {
+        const release = await getOrCreateFolderRelease(currentFolder);
+        const existingLinks = parseLinksFromReleaseBody(release.body);
+
+        existingLinks.push({
+          id: "lnk_" + Date.now(),
+          title,
+          url,
+          created_at: new Date().toISOString()
+        });
+
+        await updateReleaseLinks(release, existingLinks, currentFolder);
+        titleInput.value = "";
+        urlInput.value = "";
+        showToast("Link posted!", "success");
+        await fetchFolderContents();
+      } catch (err) {
+        showToast("Failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Post Link";
+      }
+    }
+
+    async function updateReleaseLinks(release, linksArray, folderName) {
+      const baseDescription = `Shared classroom files & links for ${folderName} (Auto-deleted after 7 days)`;
+      const newBody = `${baseDescription}\n\n<!--LINKS_JSON:${JSON.stringify(linksArray)}-->`;
+
+      const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/${release.id}`, {
+        method: "PATCH",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${config.token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ body: newBody })
+      });
+      if (!res.ok) throw new Error("Could not update links");
+      return await res.json();
+    }
+
+    async function getOrCreateFolderRelease(folderName) {
+      const tag = getTagForFolder(folderName);
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${config.token}`,
+        "Content-Type": "application/json"
+      };
+
+      let res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/tags/${tag}`, {
+        headers,
+        cache: "no-store"
+      });
+      if (res.ok) return await res.json();
+
+      res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          tag_name: tag,
+          name: `Folder: ${folderName}`,
+          body: `Shared classroom files & links for ${folderName} (Auto-deleted after 7 days)`
+        })
+      });
+
+      if (!res.ok) throw new Error("Could not initialize folder storage");
+      return await res.json();
+    }
+
+    function uploadAssetWithProgress(releaseId, file, fileName, onProgress) {
+      return new Promise((resolve, reject) => {
+        const url = `https://uploads.github.com/repos/${config.owner}/${config.repo}/releases/${releaseId}/assets?name=${encodeURIComponent(fileName)}`;
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Authorization", `Bearer ${config.token}`);
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && onProgress) {
+            onProgress(Math.round((e.loaded / e.total) * 100));
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
+          else reject(new Error(`GitHub Error (${xhr.status})`));
+        };
+        xhr.onerror = () => reject(new Error("Network error"));
+        xhr.send(file);
+      });
+    }
+
+    // ==========================================
+    // ADMIN: MOVE FILE OR LINK BETWEEN FOLDERS (FEATURE #2)
+    // ==========================================
+    function openMoveModal(kind, id, name) {
+      const modal = document.getElementById("moveItemModal");
+      document.getElementById("moveItemLabel").textContent = `Moving: ${name}`;
+      const select = document.getElementById("moveDestFolderSelect");
+      select.innerHTML = systemState.folders
+        .filter(f => f !== currentFolder)
+        .map(f => `<option value="${f}">${f}</option>`)
+        .join("");
+
+      const btn = document.getElementById("confirmMoveBtn");
+      btn.onclick = async () => {
+        const destFolder = select.value;
+        if (!destFolder) return;
+        btn.disabled = true;
+        btn.textContent = "Moving...";
+
+        try {
+          const item = combinedItems.find(i => String(i.id) === String(id) && i.kind === kind);
+          if (!item) throw new Error("Item not found");
+
+          const destRelease = await getOrCreateFolderRelease(destFolder);
+
+          if (kind === "link") {
+            const destLinks = parseLinksFromReleaseBody(destRelease.body);
+            destLinks.push({ id: item.id, title: item.name, url: item.url, created_at: item.created_at });
+            await updateReleaseLinks(destRelease, destLinks, destFolder);
+
+            const srcLinks = parseLinksFromReleaseBody(currentRelease.body).filter(l => l.id !== id);
+            await updateReleaseLinks(currentRelease, srcLinks, currentFolder);
+          } else {
+            const fileRes = await fetch(item.url);
+            const blob = await fileRes.blob();
+            await uploadAssetWithProgress(destRelease.id, blob, item.name, null);
+
+            await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/assets/${id}`, {
+              method: "DELETE",
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "Authorization": `Bearer ${config.token}`
+              }
+            });
+          }
+
+          closeMoveModal();
+          showToast(`Moved to ${destFolder}!`, "success");
+          await fetchFolderContents();
+        } catch (err) {
+          showToast("Move failed: " + err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Move Now";
+        }
+      };
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeMoveModal() {
+      document.getElementById("moveItemModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // ADMIN: DELETE SPECIFIC FILE OR LINK
+    // ==========================================
+    function requestDeleteItem(kind, id, name) {
+      const modal = document.getElementById("confirmDeleteModal");
+      document.getElementById("confirmDeleteText").textContent = `Delete "${name}" from ${currentFolder}?`;
+      const actionBtn = document.getElementById("confirmDeleteActionBtn");
+
+      actionBtn.onclick = async () => {
+        closeConfirmDelete();
+        try {
+          if (kind === "file") {
+            const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/assets/${id}`, {
+              method: "DELETE",
+              headers: {
+                "Accept": "application/vnd.github+json",
+                "Authorization": `Bearer ${config.token}`
+              }
+            });
+            if (!res.ok) throw new Error("Failed to delete file");
+          } else if (kind === "link" && currentRelease) {
+            const updated = parseLinksFromReleaseBody(currentRelease.body).filter(l => l.id !== id);
+            await updateReleaseLinks(currentRelease, updated, currentFolder);
+          }
+          showToast("Item deleted.", "success");
+          await fetchFolderContents();
+        } catch (err) {
+          showToast("Could not delete item.", "error");
+        }
+      };
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeConfirmDelete() {
+      document.getElementById("confirmDeleteModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // MEDIA PREVIEW & QR MODALS
+    // ==========================================
+    function openPreview(url, name, category) {
+      const modal = document.getElementById("previewModal");
+      const body = document.getElementById("previewBody");
+      document.getElementById("previewTitle").textContent = name;
+      document.getElementById("previewDownloadBtn").href = url;
+
+      if (category === "image") {
+        body.innerHTML = `<img src="${url}" class="max-h-[75vh] w-auto object-contain" />`;
+      } else if (category === "video") {
+        body.innerHTML = `<video src="${url}" controls autoplay class="max-h-[75vh] w-full"></video>`;
+      } else if (category === "audio") {
+        body.innerHTML = `<div class="p-10 w-full bg-slate-900"><audio src="${url}" controls autoplay class="w-full"></audio></div>`;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewBody").innerHTML = "";
+      document.getElementById("previewModal").classList.add("hidden");
+    }
+
+    function openBoardQrModal() {
+      showQrWithContent(
+        "Classroom Board QR",
+        "Scan to open the Smart Board directory (View & Download).",
+        window.location.origin + window.location.pathname
+      );
+    }
+
+    function showQrWithContent(title, desc, urlText) {
+      document.getElementById("qrModalTitle").textContent = title;
+      document.getElementById("qrModalDesc").textContent = desc;
+      const container = document.getElementById("qrcodeContainer");
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: urlText,
+        width: 210,
+        height: 210,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff"
+      });
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+    }
+
+    // ==========================================
+    // ADMIN CONTROL CENTER LOGIC
+    // ==========================================
+    function openAdminPanel() {
+      document.getElementById("cfgOwner").value = config.owner || "";
+      document.getElementById("cfgRepo").value = config.repo || "";
+      document.getElementById("cfgToken").value = config.token || "";
+
+      populateAdminDropdowns();
+      renderAdminFolderList();
+      refreshSelectedPersonLink();
+
+      if (!config.token) {
+        switchAdminTab("setup");
+      } else {
+        switchAdminTab("links");
+      }
+
+      document.getElementById("adminPanelModal").classList.remove("hidden");
+    }
+
+    function closeAdminPanel() {
+      document.getElementById("adminPanelModal").classList.add("hidden");
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        if (btn.dataset.admintab === tabName) {
+          btn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0";
+        } else {
+          btn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/80 text-slate-700 shrink-0";
+        }
+      });
+
+      ["links", "folders", "upload", "setup"].forEach(t => {
+        const el = document.getElementById("adminTab-" + t);
+        if (t === tabName) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+    }
+
+    function populateAdminDropdowns() {
+      const personSelect = document.getElementById("adminPersonSelect");
+      const uploadSelect = document.getElementById("adminUploadFolderSelect");
+      const optionsHtml = systemState.folders.map(f => `<option value="${f}">${f}</option>`).join("");
+      personSelect.innerHTML = optionsHtml;
+      uploadSelect.innerHTML = optionsHtml;
+    }
+
+    function getInviteKeyForFolder(folderName) {
+      if (!systemState.deviceLocks[folderName]) {
+        systemState.deviceLocks[folderName] = {
+          key: "key_" + Math.random().toString(36).substring(2, 8),
+          deviceId: ""
+        };
+      }
+      return systemState.deviceLocks[folderName].key;
+    }
+
+    function refreshSelectedPersonLink() {
+      const folder = document.getElementById("adminPersonSelect").value;
+      if (!folder) return;
+
+      const lockInfo = systemState.deviceLocks[folder];
+      const badge = document.getElementById("deviceLockStatusBadge");
+      if (lockInfo && lockInfo.deviceId) {
+        badge.textContent = "Locked to 1 Device";
+        badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+      } else {
+        badge.textContent = "Unclaimed (Ready for 1st Phone)";
+        badge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+      }
+
+      if (!config.owner || !config.repo || !config.token) {
+        document.getElementById("adminPersonLinkInput").value = "Save GitHub Token in Tab 4 first...";
+        return;
+      }
+
+      const inviteKey = getInviteKeyForFolder(folder);
+      const payload = {
+        owner: config.owner,
+        repo: config.repo,
+        token: config.token,
+        lockedFolder: folder,
+        inviteKey: inviteKey
+      };
+      const encoded = encodeURIComponent(btoa(JSON.stringify(payload)));
+      const link = `${window.location.origin}${window.location.pathname}#setup=${encoded}`;
+      document.getElementById("adminPersonLinkInput").value = link;
+    }
+
+    async function copyAdminPersonLink() {
+      const folder = document.getElementById("adminPersonSelect").value;
+      const link = document.getElementById("adminPersonLinkInput").value;
+      if (!link.startsWith("http")) {
+        showToast("Configure GitHub Token in Tab 4 first.", "error");
+        return;
+      }
+      try {
+        await saveSystemStateToGitHub();
+      } catch (e) {}
+      navigator.clipboard.writeText(link);
+      showToast(`Copied device-locked link for ${folder}!`, "success");
+    }
+
+    // Feature #1: Direct QR Code Generator Per Colleague
+    async function showPersonQrCode() {
+      const folder = document.getElementById("adminPersonSelect").value;
+      const link = document.getElementById("adminPersonLinkInput").value;
+      if (!link.startsWith("http")) {
+        showToast("Configure GitHub Token in Tab 4 first.", "error");
+        return;
+      }
+      try {
+        await saveSystemStateToGitHub();
+      } catch (e) {}
+      showQrWithContent(
+        `${folder}'s Upload QR`,
+        `Scan on ${folder}'s mobile phone. Locks automatically to this first device.`,
+        link
+      );
+    }
+
+    async function resetPersonDeviceLock() {
+      const folder = document.getElementById("adminPersonSelect").value;
+      systemState.deviceLocks[folder] = {
+        key: "key_" + Math.random().toString(36).substring(2, 8),
+        deviceId: ""
+      };
+      try {
+        await saveSystemStateToGitHub();
+        refreshSelectedPersonLink();
+        showToast(`Device lock reset for ${folder}. New phone can claim now.`, "success");
+      } catch (err) {
+        showToast("Reset failed: " + err.message, "error");
+      }
+    }
+
+    // Tab 2: Manage Folders (Create, Rename, Delete, Freeze Toggle)
+    function renderAdminFolderList() {
+      const list = document.getElementById("adminFolderManageList");
+      list.innerHTML = systemState.folders.map((name, idx) => {
+        const isFrozen = systemState.frozenFolders.includes(name);
+        const escaped = name.replace(/'/g, "\\'");
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/85 border border-slate-200/80">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-slate-900 text-sm truncate">${name}</div>
+              <div class="text-[11px] ${isFrozen ? 'text-amber-600 font-bold' : 'text-slate-400'}">
+                ${isFrozen ? '🔒 Frozen (Read-Only)' : 'Active'}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="adminToggleFreezeFolder('${escaped}')"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${isFrozen ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">
+                ${isFrozen ? 'Unlock' : 'Lock'}
+              </button>
+              <button onclick="adminPromptRenameFolder(${idx})"
+                class="px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">
+                Rename
+              </button>
+              <button onclick="adminDeleteFolder(${idx})"
+                class="px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function adminCreateFolder() {
+      const input = document.getElementById("adminNewFolderInput");
+      const clean = input.value.trim().replace(/[^a-zA-Z0-9 _-]/g, "");
+      if (!clean) return;
+      if (systemState.folders.includes(clean)) {
+        showToast("Folder already exists.", "error");
+        return;
+      }
+      systemState.folders.push(clean);
+      try {
+        await saveSystemStateToGitHub();
+        input.value = "";
+        renderAdminFolderList();
+        populateAdminDropdowns();
+        renderFolders();
+        showToast(`Folder "${clean}" created!`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function adminPromptRenameFolder(idx) {
+      const oldName = systemState.folders[idx];
+      const container = document.getElementById("adminFolderManageList");
+      const row = container.children[idx];
+      row.innerHTML = `
+        <div class="flex items-center gap-2 w-full">
+          <input id="renameInput_${idx}" type="text" value="${oldName}" class="flex-1 px-3 py-1.5 rounded-xl border border-indigo-300 text-sm font-bold" />
+          <button onclick="confirmAdminRenameFolder(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button>
+          <button onclick="renderAdminFolderList()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+        </div>
+      `;
+    }
+
+    async function confirmAdminRenameFolder(idx) {
+      const oldName = systemState.folders[idx];
+      const newName = document.getElementById(`renameInput_${idx}`).value.trim().replace(/[^a-zA-Z0-9 _-]/g, "");
+      if (!newName || newName === oldName) {
+        renderAdminFolderList();
+        return;
+      }
+
+      systemState.folders[idx] = newName;
+      if (systemState.frozenFolders.includes(oldName)) {
+        systemState.frozenFolders = systemState.frozenFolders.map(f => f === oldName ? newName : f);
+      }
+      if (systemState.deviceLocks[oldName]) {
+        systemState.deviceLocks[newName] = systemState.deviceLocks[oldName];
+        delete systemState.deviceLocks[oldName];
+      }
+
+      try {
+        const oldTag = getTagForFolder(oldName);
+        const newTag = getTagForFolder(newName);
+        const res = await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/tags/${oldTag}`, {
+          headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${config.token}` }
+        });
+        if (res.ok) {
+          const rel = await res.json();
+          await fetch(`https://api.github.com/repos/${config.owner}/${config.repo}/releases/${rel.id}`, {
+            method: "PATCH",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${config.token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ tag_name: newTag, name: `Folder: ${newName}` })
+          });
+        }
+
+        await saveSystemStateToGitHub();
+        renderAdminFolderList();
+        populateAdminDropdowns();
+        renderFolders();
+        showToast(`Renamed to "${newName}"!`, "success");
+      } catch (err) {
+        showToast("Rename error: " + err.message, "error");
+      }
+    }
+
+    async function adminDeleteFolder(idx) {
+      const name = systemState.folders[idx];
+      systemState.folders.splice(idx, 1);
+      systemState.frozenFolders = systemState.frozenFolders.filter(f => f !== name);
+      delete systemState.deviceLocks[name];
+
+      try {
+        await saveSystemStateToGitHub();
+        renderAdminFolderList();
+        populateAdminDropdowns();
+        renderFolders();
+        showToast(`Removed folder "${name}".`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Feature #3: Folder Lock / Freeze Toggle
+    async function adminToggleFreezeFolder(folderName) {
+      if (systemState.frozenFolders.includes(folderName)) {
+        systemState.frozenFolders = systemState.frozenFolders.filter(f => f !== folderName);
+      } else {
+        systemState.frozenFolders.push(folderName);
+      }
+      try {
+        await saveSystemStateToGitHub();
+        renderAdminFolderList();
+        renderFolders();
+        if (currentFolder === folderName) openFolder(folderName);
+        showToast(`Updated lock state for ${folderName}.`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Tab 3: Direct Admin Upload & Link Post
+    async function handleAdminDirectUpload() {
+      const destFolder = document.getElementById("adminUploadFolderSelect").value;
+      const input = document.getElementById("adminDirectFileInput");
+      const files = Array.from(input.files);
+      const btn = document.getElementById("adminDirectUploadBtn");
+
+      if (!files.length) {
+        showToast("Select at least one file first.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+
+      try {
+        const release = await getOrCreateFolderRelease(destFolder);
+        for (const file of files) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          await uploadAssetWithProgress(release.id, file, safeName, null);
+        }
+        input.value = "";
+        showToast(`Uploaded to ${destFolder}!`, "success");
+        if (currentFolder === destFolder) await fetchFolderContents();
+      } catch (err) {
+        showToast("Upload failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload Selected File(s) Now";
+      }
+    }
+
+    async function handleAdminDirectLink() {
+      const destFolder = document.getElementById("adminUploadFolderSelect").value;
+      const title = document.getElementById("adminDirectLinkTitle").value.trim();
+      let url = document.getElementById("adminDirectLinkUrl").value.trim();
+
+      if (!title || !url) {
+        showToast("Enter title and URL.", "error");
+        return;
+      }
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      try {
+        const release = await getOrCreateFolderRelease(destFolder);
+        const links = parseLinksFromReleaseBody(release.body);
+        links.push({ id: "lnk_" + Date.now(), title, url, created_at: new Date().toISOString() });
+        await updateReleaseLinks(release, links, destFolder);
+
+        document.getElementById("adminDirectLinkTitle").value = "";
+        document.getElementById("adminDirectLinkUrl").value = "";
+        showToast(`Link posted to ${destFolder}!`, "success");
+        if (currentFolder === destFolder) await fetchFolderContents();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Tab 4: Save GitHub Credentials
+    async function saveAdminGitHubConfig() {
+      config.owner = document.getElementById("cfgOwner").value.trim();
+      config.repo = document.getElementById("cfgRepo").value.trim();
+      config.token = document.getElementById("cfgToken").value.trim();
+      config.lockedFolder = "";
+
+      localStorage.setItem("cs_config", JSON.stringify(config));
+      try {
+        await saveSystemStateToGitHub();
+        refreshSelectedPersonLink();
+        updateHeaderBadges();
+        renderFolders();
+        showToast("GitHub settings saved & synced!", "success");
+      } catch (err) {
+        showToast("Saved locally, sync warning: " + err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
