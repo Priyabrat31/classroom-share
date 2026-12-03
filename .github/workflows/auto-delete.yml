@@ -10,37 +10,60 @@ contents: write
 cleanup-old-items:
 runs-on: ubuntu-latest
 steps:
-- name: Delete release assets & shared links older than 7 days
+- name: Delete uploaded files & shared links older than 7 days
 uses: actions/github-script@v7
 with:
 script: |
 const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
 const now = Date.now();
-​const releases = await github.paginate(github.rest.repos.listReleases, {
-owner: context.repo.owner,
-repo: context.repo.repo,
-per_page: 100
-});
+const storageBranch = 'classroom-files';
 ​let deletedFiles = 0;
 let deletedLinks = 0;
-​for (const release of releases) {
-// Skip the system-config release so folder names & device locks stay permanent
-if (!release.tag_name.startsWith('folder-')) continue;
-​// 1. Delete uploaded file assets older than 7 days
-for (const asset of release.assets) {
-const createdTime = new Date(asset.created_at).getTime();
-if (now - createdTime >= sevenDaysMs) {
-console.log(Deleting expired file: ${asset.name} from ${release.tag_name});
-await github.rest.repos.deleteReleaseAsset({
+​// 1. Delete uploaded files older than 7 days on classroom-files branch
+try {
+const refRes = await github.rest.git.getRef({
 owner: context.repo.owner,
 repo: context.repo.repo,
-asset_id: asset.id
+ref: heads/${storageBranch}
+});
+​const treeRes = await github.rest.git.getTree({
+owner: context.repo.owner,
+repo: context.repo.repo,
+tree_sha: refRes.data.object.sha,
+recursive: 'true'
+});
+​for (const item of treeRes.data.tree) {
+if (item.type !== 'blob' || !item.path.startsWith('uploads/')) continue;
+const fileName = item.path.split('/').pop();
+const match = fileName.match(/^(\d{13})_(.+)$/);
+if (match) {
+const createdTime = parseInt(match[1], 10);
+if (now - createdTime >= sevenDaysMs) {
+console.log(Deleting expired file: ${item.path});
+await github.rest.repos.deleteFile({
+owner: context.repo.owner,
+repo: context.repo.repo,
+path: item.path,
+message: Auto-delete expired file ${fileName},
+sha: item.sha,
+branch: storageBranch
 });
 deletedFiles++;
 }
 }
+}
+} catch (err) {
+console.log('No classroom-files branch found yet or already clean.');
+}
 ​// 2. Clean expired shared links stored inside release body metadata
-if (release.body) {
+const releases = await github.paginate(github.rest.repos.listReleases, {
+owner: context.repo.owner,
+repo: context.repo.repo,
+per_page: 100
+});
+​for (const release of releases) {
+if (!release.tag_name.startsWith('folder-')) continue;
+​if (release.body) {
 const match = release.body.match(/<!--LINKS_JSON:(.*?)-->/s);
 if (match) {
 try {
