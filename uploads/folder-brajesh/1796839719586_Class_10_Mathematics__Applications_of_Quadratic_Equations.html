@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class 10 Maths: Applications of Quadratic Equations</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom range slider styling for crisp classroom interaction */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #2563eb;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background-color: #1d4ed8;
+    }
+    input[type="range"]:focus {
+      outline: none;
+    }
+
+    /* Fraction formatting for clean algebraic display */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 5px 2px 5px;
+      line-height: 1.15;
+    }
+    .math-frac > span:last-child {
+      padding: 2px 5px 0 5px;
+      line-height: 1.15;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Scenario Switcher Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-mono font-extrabold text-base shadow-sm shrink-0">
+            ax²
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Quadratic Applications Lab</h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                Class 10 NCERT • Ch. 4
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">From Real-World Word Problems to Roots & Physical Validity</p>
+          </div>
+        </div>
+
+        <!-- Scenario Tabs & Classroom Challenge Toggle -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist">
+            <button id="tab-projectile" onclick="switchScenario('projectile')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm">
+              1. Projectile Motion
+            </button>
+            <button id="tab-garden" onclick="switchScenario('garden')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+              2. Garden & Pathway
+            </button>
+            <button id="tab-boat" onclick="switchScenario('boat')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+              3. Boat & Stream
+            </button>
+          </div>
+
+          <!-- Classroom Check / Hide Solution Button -->
+          <button id="btn-hide-solution" onclick="toggleHideSolution()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shadow-sm">
+            <svg id="eye-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            <svg id="eye-closed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            <span id="hide-solution-text">Hide Solution (Quiz Class)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Word Problem Statement Banner & NCERT Presets -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3.5 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="scenario-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800">
+            Scenario 1 • Kinematics
+          </span>
+          <h2 id="scenario-title" class="text-base sm:text-lg font-bold text-slate-900">Vertical Projectile Launch</h2>
+        </div>
+
+        <!-- Dynamic Presets Bar -->
+        <div id="presets-container" class="flex flex-wrap items-center gap-2">
+          <!-- Populated dynamically per scenario -->
+        </div>
+      </div>
+
+      <!-- Live Word Problem Text -->
+      <div class="pt-3.5 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5 font-serif italic font-bold text-base">
+          Q
+        </div>
+        <p id="word-problem-text" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+          <!-- Live interpolated problem statement -->
+        </p>
+      </div>
+    </section>
+
+    <!-- 2-Column Interactive Grid: Left = Controls & Canvas, Right = Algebraic Modeling & Roots -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (6 Cols): Parameter Sliders + Interactive Canvas -->
+      <div class="lg:col-span-6 space-y-6">
+
+        <!-- Interactive Sliders Panel -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">1. Adjust Problem Parameters</h3>
+            <!-- Scenario-specific extra toggle (e.g., Gravity g=10 vs g=9.8) -->
+            <div id="scenario-extra-control"></div>
+          </div>
+
+          <div id="sliders-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Dynamically rendered sliders -->
+          </div>
+
+          <!-- Animation Playback Controls (Used for Projectile & Boat) -->
+          <div id="animation-bar" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="btn-play-pause" onclick="togglePlayAnimation()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                <span id="play-icon">▶ Play Simulation</span>
+              </button>
+              <button onclick="resetAnimationTime()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+                ↺ Reset
+              </button>
+            </div>
+            <div class="flex items-center gap-2 flex-grow sm:flex-grow-0">
+              <label for="slider-time" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Scrub Time (<span class="font-mono">t</span>):</label>
+              <input id="slider-time" type="range" min="0" max="10" step="0.05" value="0" oninput="scrubTime(this.value)" class="w-28 sm:w-32">
+              <span id="val-time" class="font-mono text-xs font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-800 min-w-[3.5rem] text-center">0.00 s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Diagram Canvas Card -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 id="canvas-title" class="text-base font-bold text-slate-900">Trajectory & Height-Time Graph</h3>
+              <p id="canvas-subtitle" class="text-xs text-slate-500">Visualizing positive flight time vs. rejected negative root</p>
+            </div>
+            <span id="canvas-live-readout" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+              h(0) = 15.0 m
+            </span>
+          </div>
+
+          <div class="relative w-full h-72 sm:h-80 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+            <canvas id="sim-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Visual Legend / Geometric Note -->
+          <div id="canvas-note" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
+            <!-- Dynamic visual caption -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (6 Cols): Step-by-Step Algebraic Modeling & Root Analysis -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 relative overflow-hidden space-y-5">
+
+        <!-- Header & Coefficient Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Step-by-Step Quadratic Solution</h3>
+            <p class="text-xs text-slate-500">Standard form <span class="font-mono font-semibold">ax² + bx + c = 0</span></p>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono text-xs font-bold">
+            <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-300">a = <span id="badge-a">5</span></span>
+            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-300">b = <span id="badge-b">-20</span></span>
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">c = <span id="badge-c">-15</span></span>
+          </div>
+        </div>
+
+        <!-- Solution Content Wrapper -->
+        <div id="solution-content" class="space-y-4">
+
+          <!-- Step 1: Translating Words into Quadratic Equation -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step 1: Form the Quadratic Equation</span>
+              <span id="variable-meaning-pill" class="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">Let t = time (s)</span>
+            </div>
+            <div id="step1-setup" class="text-xs sm:text-sm text-slate-700 font-mono leading-relaxed">
+              <!-- Initial equation from problem conditions -->
+            </div>
+            <div class="pt-2 border-t border-slate-200/80">
+              <span class="text-[11px] text-slate-400 uppercase font-bold block mb-1">Standard Form (ax² + bx + c = 0):</span>
+              <div id="step1-standard" class="font-mono text-base sm:text-lg font-extrabold text-slate-900">
+                5t² &minus; 20t &minus; 15 = 0
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Discriminant Analysis -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Step 2: Discriminant Check (D = b² &minus; 4ac)</span>
+              <span id="discriminant-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                D &gt; 0 (2 Real Roots)
+              </span>
+            </div>
+            <div id="step2-discriminant" class="font-mono text-xs sm:text-sm text-slate-800">
+              D = (-20)² &minus; 4(5)(-15) = 400 + 300 = 700
+            </div>
+          </div>
+
+          <!-- Step 3: Quadratic Formula & Root Selection -->
+          <div class="p-4 rounded-xl bg-slate-900 text-white space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Step 3: Solve via Quadratic Formula</span>
+              <div class="font-mono text-xs sm:text-sm text-slate-200">
+                x =
+                <span class="math-frac">
+                  <span>&minus;<span class="text-purple-300 font-bold">b</span> &plusmn; &radic;<span class="text-emerald-300 font-bold">D</span></span>
+                  <span>2<span class="text-blue-300 font-bold">a</span></span>
+                </span>
+              </div>
+            </div>
+
+            <div id="step3-substitution" class="font-mono text-xs sm:text-sm text-slate-300 bg-slate-800/90 p-3 rounded-lg border border-slate-700 overflow-x-auto">
+              t = (20 &plusmn; &radic;700) / 10 = (20 &plusmn; 26.46) / 10
+            </div>
+
+            <!-- Two Roots Comparison Cards -->
+            <div id="roots-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <!-- Valid Root Card -->
+              <div id="valid-root-card" class="p-3.5 rounded-xl bg-emerald-950/80 border border-emerald-500/60">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">✓ Valid Physical Root</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">Accepted</span>
+                </div>
+                <div id="valid-root-val" class="font-mono text-xl font-extrabold text-white my-0.5">
+                  t = 4.65 s
+                </div>
+                <p id="valid-root-reason" class="text-[11px] text-emerald-200/90 leading-snug">
+                  Positive time after launch (t &gt; 0).
+                </p>
+              </div>
+
+              <!-- Rejected Root Card -->
+              <div id="rejected-root-card" class="p-3.5 rounded-xl bg-rose-950/70 border border-rose-500/50">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">✕ Extraneous Root</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">Rejected</span>
+                </div>
+                <div id="rejected-root-val" class="font-mono text-xl font-extrabold text-rose-200 line-through decoration-rose-400 my-0.5">
+                  t = -0.65 s
+                </div>
+                <p id="rejected-root-reason" class="text-[11px] text-rose-200/90 leading-snug">
+                  Time cannot be negative before launch.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Physical Insight Box (e.g., Max Height Vertex or Upstream/Downstream Split) -->
+          <div id="physical-insight-box" class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Classroom Quiz Overlay (Activated by "Hide Solution") -->
+        <div id="quiz-overlay" class="hidden absolute inset-0 bg-slate-900/92 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white z-20">
+          <div class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold mb-1.5">Classroom Challenge Active!</h3>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mb-5 leading-relaxed">
+            Read the word problem above and inspect the diagram on the left. Form the quadratic equation <span class="font-mono text-amber-300">ax² + bx + c = 0</span>, find both roots, and decide which root is physically valid!
+          </p>
+          <button onclick="toggleHideSolution()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow">
+            Reveal Step-by-Step Solution
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Class 10 Mathematics • Chapter 4: Quadratic Equations (Real-World Modeling & Root Validation)</span>
+      <span>Interactive Teaching Aid • Adjust sliders or scrub time in real time</span>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       SIMULATION STATE, MATH ENGINE & INTERACTIVE CANVAS RENDERING
+       ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. GLOBAL APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      scenario: 'projectile', // 'projectile' | 'garden' | 'boat'
+      hideSolution: false,
+      isPlaying: false,
+      animFrameId: null,
+      lastTimestamp: null,
+      simTime: 0,
+
+      // Scenario 1: Projectile Motion: h(t) = -0.5*g*t^2 + v0*t + h0
+      projectile: {
+        h0: 15,      // meters
+        v0: 20,      // m/s
+        g: 10        // m/s^2 (toggleable between 10 and 9.8)
+      },
+
+      // Scenario 2: Rectangular Garden with Uniform Outer Pathway of width x
+      // (L + 2x)(W + 2x) - L*W = A_path => 4x^2 + 2(L+W)x - A_path = 0
+      garden: {
+        L: 16,       // meters
+        W: 12,       // meters
+        pathArea: 128 // sq meters (gives clean integer x = 2 m!)
+      },
+
+      // Scenario 3: Motorboat Upstream & Downstream
+      // D/(b - x) + D/(b + x) = T => T*x^2 + 2*D*x - T*b^2 = 0 (solving for stream speed x)
+      boat: {
+        D: 24,       // km one-way
+        b: 18,       // km/h speed in still water
+        T: 3         // hours total round trip (NCERT Ex 4.3 Q9 style: x = 6 km/h!)
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. NAVIGATION, PRESETS & QUIZ MODE CONTROLS
+    // -------------------------------------------------------------------------
+    function switchScenario(newScenario) {
+      stopAnimation();
+      state.scenario = newScenario;
+      state.simTime = 0;
+
+      // Update Tab Styling
+      ['projectile', 'garden', 'boat'].forEach(key => {
+        const tab = document.getElementById(`tab-${key}`);
+        if (key === newScenario) {
+          tab.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-blue-700 shadow-sm';
+        } else {
+          tab.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      renderAll();
+    }
+
+    function toggleHideSolution() {
+      state.hideSolution = !state.hideSolution;
+      const btn = document.getElementById('btn-hide-solution');
+      const text = document.getElementById('hide-solution-text');
+      const eyeOpen = document.getElementById('eye-open');
+      const eyeClosed = document.getElementById('eye-closed');
+      const overlay = document.getElementById('quiz-overlay');
+
+      if (state.hideSolution) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-amber-500 text-slate-950 border-amber-600 hover:bg-amber-400 shadow-sm';
+        text.textContent = 'Reveal Solution';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100 shadow-sm';
+        text.textContent = 'Hide Solution (Quiz Class)';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+        overlay.classList.add('hidden');
+      }
+      drawCanvas();
+    }
+
+    function applyPreset(presetKey) {
+      stopAnimation();
+      state.simTime = 0;
+
+      if (state.scenario === 'projectile') {
+        if (presetKey === 'clean-cliff') {
+          // -5t^2 + 10t + 15 = 0 => t^2 - 2t - 3 = 0 => (t-3)(t+1)=0 => t = 3s, -1s
+          state.projectile = { h0: 15, v0: 10, g: 10 };
+        } else if (presetKey === 'ground-launch') {
+          // -5t^2 + 25t = 0 => t = 5s, 0s
+          state.projectile = { h0: 0, v0: 25, g: 10 };
+        } else if (presetKey === 'tall-tower') {
+          // -5t^2 + 20t + 25 = 0 => t^2 - 4t - 5 = 0 => t = 5s, -1s
+          state.projectile = { h0: 25, v0: 20, g: 10 };
+        }
+      } else if (state.scenario === 'garden') {
+        if (presetKey === 'ncert-path') {
+          // L=16, W=12, Area=128 => 4x^2 + 56x - 128 = 0 => x^2 + 14x - 32 = 0 => (x+16)(x-2)=0 => x = 2m
+          state.garden = { L: 16, W: 12, pathArea: 128 };
+        } else if (presetKey === 'square-park') {
+          // L=10, W=10, Area=125 => 4x^2 + 40x - 125 = 0 => (2x-5)(2x+25)=0 => x = 2.5m
+          state.garden = { L: 10, W: 10, pathArea: 125 };
+        } else if (presetKey === 'wide-walkway') {
+          // L=20, W=14, Area=240 => 4x^2 + 68x - 240 = 0 => x^2 + 17x - 60 = 0 => (x+20)(x-3)=0 => x = 3m
+          state.garden = { L: 20, W: 14, pathArea: 240 };
+        }
+      } else if (state.scenario === 'boat') {
+        if (presetKey === 'ncert-stream') {
+          // NCERT Ex 4.3 Q9: D=24 km, b=18 km/h, T=3 hrs => 3x^2 + 48x - 972 = 0 => x^2 + 16x - 324 = 0... wait:
+          // Actually for D=24, b=18, x=6: 24/12 + 24/24 = 2 + 1 = 3 hrs!
+          // Let's check: 3x^2 + 48x - 3*(324) = 3(x^2 + 16x - 324) -> roots: (-16 +- sqrt(256 + 1296))/2 = (-16 +- sqrt(1552))?
+          // Wait: 24/(18-6) + 24/(18+6) = 2 + 1 = 3! Let's check algebra: 24(18+x + 18-x) = 3(18^2 - x^2) => 24*36 = 3(324 - x^2) => 8*36 = 324 - x^2 => 288 = 324 - x^2 => x^2 = 36 => x = +-6!
+          // Look how clean that is: D/(b-x) + D/(b+x) = T => 2Db = T(b^2 - x^2) => Tx^2 + 0x + (2Db - Tb^2) = 0!
+          state.boat = { D: 24, b: 18, T: 3 };
+        } else if (presetKey === 'fast-river') {
+          // D=30, b=20, x=10 => 30/10 + 30/30 = 3 + 1 = 4 hrs! (x = +-10 km/h)
+          state.boat = { D: 30, b: 20, T: 4 };
+        } else if (presetKey === 'gentle-stream') {
+          // D=15, b=12, x=3 => 15/9 + 15/15 = 5/3 + 1 = 8/3? Let's pick D=27, b=12, x=3 => 27/9 + 27/15 = 3 + 1.8 = 4.8
+          // Or D=36, b=15, x=3 => 36/12 + 36/18 = 3 + 2 = 5 hrs! (x = +-3 km/h)
+          state.boat = { D: 36, b: 15, T: 5 };
+        }
+      }
+
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. ANIMATION PLAYBACK ENGINE (PROJECTILE & BOAT)
+    // -------------------------------------------------------------------------
+    function togglePlayAnimation() {
+      if (state.isPlaying) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    }
+
+    function startAnimation() {
+      const maxT = getMaxAnimationTime();
+      if (state.simTime >= maxT) {
+        state.simTime = 0;
+      }
+      state.isPlaying = true;
+      state.lastTimestamp = performance.now();
+      document.getElementById('play-icon').textContent = '⏸ Pause';
+      state.animFrameId = requestAnimationFrame(animationLoop);
+    }
+
+    function stopAnimation() {
+      state.isPlaying = false;
+      if (state.animFrameId) {
+        cancelAnimationFrame(state.animFrameId);
+        state.animFrameId = null;
+      }
+      const playBtn = document.getElementById('play-icon');
+      if (playBtn) playBtn.textContent = '▶ Play Simulation';
+    }
+
+    function resetAnimationTime() {
+      stopAnimation();
+      state.simTime = 0;
+      syncTimeSlider();
+      drawCanvas();
+    }
+
+    function scrubTime(val) {
+      stopAnimation();
+      state.simTime = parseFloat(val);
+      document.getElementById('val-time').textContent = `${state.simTime.toFixed(2)} s`;
+      drawCanvas();
+    }
+
+    function getMaxAnimationTime() {
+      if (state.scenario === 'projectile') {
+        const sol = solveProjectile();
+        return sol.validRoot > 0 ? sol.validRoot : 4;
+      } else if (state.scenario === 'boat') {
+        return state.boat.T;
+      }
+      return 1;
+    }
+
+    function syncTimeSlider() {
+      const slider = document.getElementById('slider-time');
+      const label = document.getElementById('val-time');
+      if (!slider || !label) return;
+      const maxT = getMaxAnimationTime();
+      slider.max = maxT.toFixed(2);
+      if (state.simTime > maxT) state.simTime = maxT;
+      slider.value = state.simTime;
+      const unit = state.scenario === 'boat' ? 'h' : 's';
+      label.textContent = `${state.simTime.toFixed(2)} ${unit}`;
+    }
+
+    function animationLoop(timestamp) {
+      if (!state.isPlaying) return;
+      const dt = (timestamp - state.lastTimestamp) / 1000;
+      state.lastTimestamp = timestamp;
+
+      const maxT = getMaxAnimationTime();
+      // Speed scale so any trip finishes in ~4-5 seconds of wall-clock time
+      const speedMultiplier = Math.max(maxT / 4.5, 0.8);
+      state.simTime += dt * speedMultiplier;
+
+      if (state.simTime >= maxT) {
+        state.simTime = maxT;
+        syncTimeSlider();
+        drawCanvas();
+        stopAnimation();
+        return;
+      }
+
+      syncTimeSlider();
+      drawCanvas();
+      state.animFrameId = requestAnimationFrame(animationLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MATHEMATICAL SOLVERS FOR EACH SCENARIO
+    // -------------------------------------------------------------------------
+    function solveProjectile() {
+      const { h0, v0, g } = state.projectile;
+      // Equation: -0.5*g*t^2 + v0*t + h0 = 0
+      // Multiply by -1 so leading coeff a > 0 for clean standard form:
+      // (0.5*g)t^2 - v0*t - h0 = 0
+      const a = 0.5 * g;
+      const b = -v0;
+      const c = -h0;
+      const D = b * b - 4 * a * c;
+      const sqrtD = Math.sqrt(Math.max(0, D));
+      const r1 = (-b + sqrtD) / (2 * a); // Positive landing time
+      const r2 = (-b - sqrtD) / (2 * a); // Negative or 0 launch time
+
+      const vertexT = v0 / g;
+      const maxH = h0 + v0 * vertexT - 0.5 * g * vertexT * vertexT;
+
+      return { a, b, c, D, sqrtD, validRoot: r1, rejectedRoot: r2, vertexT, maxH };
+    }
+
+    function solveGarden() {
+      const { L, W, pathArea } = state.garden;
+      // (L + 2x)(W + 2x) - LW = pathArea
+      // 4x^2 + 2(L + W)x - pathArea = 0
+      const a = 4;
+      const b = 2 * (L + W);
+      const c = -pathArea;
+      const D = b * b - 4 * a * c;
+      const sqrtD = Math.sqrt(Math.max(0, D));
+      const r1 = (-b + sqrtD) / (2 * a); // Positive pathway width
+      const r2 = (-b - sqrtD) / (2 * a); // Negative width (rejected)
+
+      return { a, b, c, D, sqrtD, validRoot: r1, rejectedRoot: r2 };
+    }
+
+    function solveBoat() {
+      const { D: dist, b: boatSpeed, T } = state.boat;
+      // D/(b - x) + D/(b + x) = T
+      // D(b + x + b - x) = T(b^2 - x^2)
+      // 2*D*b = T*b^2 - T*x^2  =>  T*x^2 + 0*x + (2*D*b - T*b^2) = 0
+      // Note: When written in standard quadratic form a*x^2 + b_coeff*x + c = 0:
+      const a = T;
+      const bCoeff = 0;
+      const c = 2 * dist * boatSpeed - T * boatSpeed * boatSpeed;
+      const disc = bCoeff * bCoeff - 4 * a * c; // = -4 * T * (2Db - Tb^2) = 4*T^2*b^2 - 8*T*D*b
+      const hasReal = disc >= 0 && (2 * dist / boatSpeed) < T;
+      const sqrtD = disc >= 0 ? Math.sqrt(disc) : 0;
+      const r1 = hasReal ? (-bCoeff + sqrtD) / (2 * a) : NaN;
+      const r2 = hasReal ? (-bCoeff - sqrtD) / (2 * a) : NaN;
+
+      const tUp = hasReal ? dist / (boatSpeed - r1) : 0;
+      const tDown = hasReal ? dist / (boatSpeed + r1) : 0;
+
+      return { a, b: bCoeff, c, D: disc, sqrtD, hasReal, validRoot: r1, rejectedRoot: r2, tUp, tDown };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. UI & ALGEBRAIC STEP RENDERING
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      renderHeaderAndControls();
+      renderAlgebraPanel();
+      syncTimeSlider();
+      drawCanvas();
+    }
+
+    function renderHeaderAndControls() {
+      const badge = document.getElementById('scenario-badge');
+      const title = document.getElementById('scenario-title');
+      const presets = document.getElementById('presets-container');
+      const wordText = document.getElementById('word-problem-text');
+      const sliders = document.getElementById('sliders-container');
+      const extraCtrl = document.getElementById('scenario-extra-control');
+      const animBar = document.getElementById('animation-bar');
+      const canvasTitle = document.getElementById('canvas-title');
+      const canvasSub = document.getElementById('canvas-subtitle');
+      const canvasNote = document.getElementById('canvas-note');
+
+      if (state.scenario === 'projectile') {
+        const { h0, v0, g } = state.projectile;
+        badge.textContent = 'Scenario 1 • Kinematics';
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800';
+        title.textContent = 'Vertical Projectile Motion';
+
+        presets.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Presets:</span>
+          <button onclick="applyPreset('clean-cliff')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">Cliff Launch (t = 3s)</button>
+          <button onclick="applyPreset('ground-launch')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Ground Kick (t = 5s)</button>
+          <button onclick="applyPreset('tall-tower')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Tower Throw (t = 5s)</button>
+        `;
+
+        wordText.innerHTML = `A ball is thrown vertically upward from a height of <strong class="text-blue-700 font-mono">${h0} m</strong> with an initial velocity of <strong class="text-blue-700 font-mono">${v0} m/s</strong> (using gravity <span class="font-mono">g = ${g} m/s²</span>). Its height <span class="font-mono">h(t)</span> after <span class="font-mono">t</span> seconds is given by <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">h(t) = &minus;${0.5 * g}t² + ${v0}t + ${h0}</span>. <strong>After how many seconds does the ball hit the ground (<span class="font-mono">h = 0</span>)?</strong>`;
+
+        extraCtrl.innerHTML = `
+          <button onclick="toggleGravity()" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+            g = ${g} m/s² (Switch)
+          </button>
+        `;
+
+        sliders.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Initial Height (h₀)</span>
+              <span class="font-mono text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">${h0} m</span>
+            </div>
+            <input type="range" min="0" max="40" step="1" value="${h0}" oninput="updateParam('projectile', 'h0', this.value)" class="w-full">
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Initial Velocity (v₀)</span>
+              <span class="font-mono text-blue-700 bg-white px-2 py-0.5 rounded border border-slate-200">${v0} m/s</span>
+            </div>
+            <input type="range" min="5" max="35" step="1" value="${v0}" oninput="updateParam('projectile', 'v0', this.value)" class="w-full">
+          </div>
+        `;
+
+        animBar.classList.remove('hidden');
+        canvasTitle.textContent = 'Height vs. Time Parabola (h vs. t)';
+        canvasSub.textContent = 'Solid curve = actual flight (t ≥ 0); dashed curve = mathematical extension (t < 0)';
+        canvasNote.innerHTML = `<strong>Why is the negative root rejected?</strong> Mathematically, the parabola intersects <span class="font-mono">h = 0</span> twice: once in the future (<span class="font-mono text-emerald-700 font-bold">t &gt; 0</span>, when it hits the ground) and once in the past (<span class="font-mono text-rose-700 font-bold">t &lt; 0</span>, before the ball was thrown). Since elapsed time <span class="font-mono">t ≥ 0</span>, the negative root is rejected.`;
+
+      } else if (state.scenario === 'garden') {
+        const { L, W, pathArea } = state.garden;
+        badge.textContent = 'Scenario 2 • Area & Geometry';
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800';
+        title.textContent = 'Rectangular Garden & Uniform Pathway';
+
+        presets.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Presets:</span>
+          <button onclick="applyPreset('ncert-path')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">NCERT Path (x = 2m)</button>
+          <button onclick="applyPreset('square-park')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Square Park (x = 2.5m)</button>
+          <button onclick="applyPreset('wide-walkway')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Wide Walkway (x = 3m)</button>
+        `;
+
+        wordText.innerHTML = `A rectangular garden measures <strong class="text-emerald-700 font-mono">${L} m &times; ${W} m</strong>. A uniform pathway of width <strong class="text-blue-700 font-mono">x meters</strong> is constructed all around the outside of the garden such that the area of the pathway alone is <strong class="text-amber-700 font-mono">${pathArea} m²</strong>. <strong>Find the width <span class="font-mono">x</span> of the pathway.</strong>`;
+
+        extraCtrl.innerHTML = `<span class="text-xs font-mono text-slate-500">Garden Area = ${L * W} m²</span>`;
+
+        sliders.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Garden Length (L)</span>
+              <span class="font-mono text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">${L} m</span>
+            </div>
+            <input type="range" min="8" max="30" step="1" value="${L}" oninput="updateParam('garden', 'L', this.value)" class="w-full">
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Garden Width (W)</span>
+              <span class="font-mono text-emerald-700 bg-white px-2 py-0.5 rounded border border-slate-200">${W} m</span>
+            </div>
+            <input type="range" min="6" max="24" step="1" value="${W}" oninput="updateParam('garden', 'W', this.value)" class="w-full">
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 sm:col-span-2">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-amber-900">Target Pathway Area (A<sub>path</sub>)</span>
+              <span class="font-mono text-amber-800 bg-white px-2 py-0.5 rounded border border-amber-200">${pathArea} m²</span>
+            </div>
+            <input type="range" min="30" max="400" step="2" value="${pathArea}" oninput="updateParam('garden', 'pathArea', this.value)" class="w-full">
+          </div>
+        `;
+
+        animBar.classList.add('hidden');
+        canvasTitle.textContent = 'Top-Down Architectural Blueprint';
+        canvasSub.textContent = 'Decomposing pathway area into 4 corner squares (4x²) + 4 side strips (2Lx + 2Wx)';
+        canvasNote.innerHTML = `<strong>Geometric Proof of the Quadratic Term (<span class="font-mono">4x²</span>):</strong> Notice the 4 orange corner squares of size <span class="font-mono">x &times; x</span>! Adding those 4 corners (<span class="font-mono">4x²</span>) to the top/bottom strips (<span class="font-mono">2Lx</span>) and left/right strips (<span class="font-mono">2Wx</span>) yields <span class="font-mono font-bold">4x² + 2(L+W)x = A<sub>path</sub></span>.`;
+
+      } else if (state.scenario === 'boat') {
+        const { D, b, T } = state.boat;
+        badge.textContent = 'Scenario 3 • Speed, Distance & Time';
+        badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800';
+        title.textContent = 'Motorboat Upstream & Downstream';
+
+        presets.innerHTML = `
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Presets:</span>
+          <button onclick="applyPreset('ncert-stream')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition">NCERT Ex 4.3 (x = 6 km/h)</button>
+          <button onclick="applyPreset('fast-river')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Fast River (x = 10 km/h)</button>
+          <button onclick="applyPreset('gentle-stream')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">Gentle Stream (x = 3 km/h)</button>
+        `;
+
+        wordText.innerHTML = `A motorboat whose speed in still water is <strong class="text-teal-700 font-mono">${b} km/h</strong> takes <strong class="text-blue-700 font-mono">${T} hours</strong> in total to go <strong class="text-slate-900 font-mono">${D} km</strong> upstream and return downstream to the same spot. <strong>Find the speed of the stream (<span class="font-mono">x</span> km/h).</strong>`;
+
+        const minPossibleTime = (2 * D / b).toFixed(2);
+        extraCtrl.innerHTML = `<span class="text-xs font-mono text-slate-500">Min still-water time: ${minPossibleTime} h</span>`;
+
+        sliders.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">One-Way Distance (D)</span>
+              <span class="font-mono text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">${D} km</span>
+            </div>
+            <input type="range" min="12" max="48" step="2" value="${D}" oninput="updateParam('boat', 'D', this.value)" class="w-full">
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-700">Still-Water Speed (b)</span>
+              <span class="font-mono text-teal-700 bg-white px-2 py-0.5 rounded border border-slate-200">${b} km/h</span>
+            </div>
+            <input type="range" min="10" max="28" step="1" value="${b}" oninput="updateParam('boat', 'b', this.value)" class="w-full">
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 sm:col-span-2">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-blue-900">Total Round-Trip Time (T)</span>
+              <span class="font-mono text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">${T} hours</span>
+            </div>
+            <input type="range" min="2" max="10" step="0.5" value="${T}" oninput="updateParam('boat', 'T', this.value)" class="w-full">
+          </div>
+        `;
+
+        animBar.classList.remove('hidden');
+        canvasTitle.textContent = 'River Current & Leg Time Simulation';
+        canvasSub.textContent = 'Comparing slower Upstream leg (b − x) vs. faster Downstream leg (b + x)';
+        canvasNote.innerHTML = `<strong>Why does a stream always increase total round-trip time?</strong> Even though the stream speeds you up by <span class="font-mono">+x</span> on the way back, you spend <em>more time</em> fighting against the current (<span class="font-mono">b &minus; x</span>) than riding with it (<span class="font-mono">b + x</span>). Thus <span class="font-mono">T</span> must exceed <span class="font-mono">2D/b</span> for a real stream speed to exist!`;
+      }
+    }
+
+    function toggleGravity() {
+      state.projectile.g = state.projectile.g === 10 ? 9.8 : 10;
+      renderAll();
+    }
+
+    function updateParam(scen, key, val) {
+      stopAnimation();
+      state[scen][key] = parseFloat(val);
+      state.simTime = 0;
+      renderAll();
+    }
+
+    function formatSigned(num) {
+      const clean = Number.isInteger(num) ? num : parseFloat(num.toFixed(2));
+      return clean >= 0 ? `+ ${clean}` : `&minus; ${Math.abs(clean)}`;
+    }
+
+    function formatClean(num) {
+      if (isNaN(num)) return 'Undefined';
+      return Number.isInteger(num) ? num.toString() : num.toFixed(2);
+    }
+
+    function renderAlgebraPanel() {
+      const badgeA = document.getElementById('badge-a');
+      const badgeB = document.getElementById('badge-b');
+      const badgeC = document.getElementById('badge-c');
+      const varPill = document.getElementById('variable-meaning-pill');
+      const step1Setup = document.getElementById('step1-setup');
+      const step1Std = document.getElementById('step1-standard');
+      const discBadge = document.getElementById('discriminant-badge');
+      const step2Disc = document.getElementById('step2-discriminant');
+      const step3Sub = document.getElementById('step3-substitution');
+      const validVal = document.getElementById('valid-root-val');
+      const validReason = document.getElementById('valid-root-reason');
+      const rejVal = document.getElementById('rejected-root-val');
+      const rejReason = document.getElementById('rejected-root-reason');
+      const insightBox = document.getElementById('physical-insight-box');
+
+      if (state.scenario === 'projectile') {
+        const { h0, v0, g } = state.projectile;
+        const sol = solveProjectile();
+
+        badgeA.textContent = formatClean(sol.a);
+        badgeB.textContent = formatClean(sol.b);
+        badgeC.textContent = formatClean(sol.c);
+        varPill.textContent = 'Let t = time in seconds';
+
+        step1Setup.innerHTML = `Set height h(t) = 0:<br>&minus;${formatClean(sol.a)}t² + ${v0}t + ${h0} = 0  <span class="text-slate-400">(multiply by &minus;1)</span>`;
+        step1Std.innerHTML = `<span class="text-blue-700">${formatClean(sol.a)}</span>t² <span class="text-purple-700">${formatSigned(sol.b)}</span>t <span class="text-amber-700">${formatSigned(sol.c)}</span> = 0`;
+
+        discBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        discBadge.textContent = `D = ${formatClean(sol.D)} > 0 (2 Real Roots)`;
+        step2Disc.innerHTML = `D = (${formatClean(sol.b)})² &minus; 4(${formatClean(sol.a)})(${formatClean(sol.c)}) = ${formatClean(sol.b * sol.b)} ${formatSigned(-4 * sol.a * sol.c)} = <strong>${formatClean(sol.D)}</strong>`;
+
+        step3Sub.innerHTML = `t = (${formatClean(-sol.b)} &plusmn; &radic;${formatClean(sol.D)}) / (2 &times; ${formatClean(sol.a)}) = (${formatClean(-sol.b)} &plusmn; ${formatClean(sol.sqrtD)}) / ${formatClean(2 * sol.a)}`;
+
+        validVal.textContent = `t = ${formatClean(sol.validRoot)} s`;
+        validReason.textContent = `Positive elapsed time after launch (t > 0).`;
+
+        rejVal.textContent = `t = ${formatClean(sol.rejectedRoot)} s`;
+        rejReason.textContent = sol.rejectedRoot < 0
+          ? `Negative time (before the ball was thrown) is physically impossible.`
+          : `t = 0 is the launch instant at ground level.`;
+
+        insightBox.innerHTML = `<strong>Vertex (Maximum Height):</strong> The ball reaches its peak height of <span class="font-mono font-bold text-blue-800">${formatClean(sol.maxH)} m</span> at <span class="font-mono font-bold text-blue-800">t = &minus;b / 2a = ${formatClean(sol.vertexT)} s</span>.`;
+
+      } else if (state.scenario === 'garden') {
+        const { L, W, pathArea } = state.garden;
+        const sol = solveGarden();
+
+        badgeA.textContent = sol.a;
+        badgeB.textContent = sol.b;
+        badgeC.textContent = sol.c;
+        varPill.textContent = 'Let x = pathway width (m)';
+
+        step1Setup.innerHTML = `(Outer Area) &minus; (Garden Area) = Pathway Area<br>(${L} + 2x)(${W} + 2x) &minus; (${L} &times; ${W}) = ${pathArea}`;
+        step1Std.innerHTML = `<span class="text-blue-700">4</span>x² <span class="text-purple-700">+ ${sol.b}</span>x <span class="text-amber-700">&minus; ${pathArea}</span> = 0`;
+
+        discBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        discBadge.textContent = `D = ${sol.D} > 0 (2 Real Roots)`;
+        step2Disc.innerHTML = `D = (${sol.b})² &minus; 4(4)(&minus;${pathArea}) = ${sol.b * sol.b} + ${16 * pathArea} = <strong>${sol.D}</strong>`;
+
+        step3Sub.innerHTML = `x = (&minus;${sol.b} &plusmn; &radic;${sol.D}) / 8 = (&minus;${sol.b} &plusmn; ${formatClean(sol.sqrtD)}) / 8`;
+
+        validVal.textContent = `x = ${formatClean(sol.validRoot)} m`;
+        validReason.textContent = `Positive physical width of the outer pathway (x > 0).`;
+
+        rejVal.textContent = `x = ${formatClean(sol.rejectedRoot)} m`;
+        rejReason.textContent = `Width of a physical pathway cannot be negative.`;
+
+        const outerL = formatClean(L + 2 * sol.validRoot);
+        const outerW = formatClean(W + 2 * sol.validRoot);
+        insightBox.innerHTML = `<strong>Outer Dimensions Check:</strong> With <span class="font-mono font-bold">x = ${formatClean(sol.validRoot)} m</span>, the outer boundary is <span class="font-mono font-bold">${outerL} m &times; ${outerW} m</span> (Area = ${formatClean((L + 2 * sol.validRoot) * (W + 2 * sol.validRoot))} m²), leaving <span class="font-mono font-bold">${pathArea} m²</span> for the pathway.`;
+
+      } else if (state.scenario === 'boat') {
+        const { D: dist, b: boatSpeed, T } = state.boat;
+        const sol = solveBoat();
+
+        badgeA.textContent = formatClean(sol.a);
+        badgeB.textContent = '0';
+        badgeC.textContent = formatClean(sol.c);
+        varPill.textContent = 'Let x = stream speed (km/h)';
+
+        step1Setup.innerHTML = `Time<sub>up</sub> + Time<sub>down</sub> = Total Time<br><span class="font-mono">${dist}/(${boatSpeed} &minus; x) + ${dist}/(${boatSpeed} + x) = ${T}</span> &rArr; 2(${dist})(${boatSpeed}) = ${T}(${boatSpeed}² &minus; x²)`;
+        step1Std.innerHTML = `<span class="text-blue-700">${formatClean(sol.a)}</span>x² <span class="text-purple-700">+ 0</span>x <span class="text-amber-700">${formatSigned(sol.c)}</span> = 0`;
+
+        if (sol.hasReal) {
+          discBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+          discBadge.textContent = `D = ${formatClean(sol.D)} > 0 (2 Real Roots)`;
+          step2Disc.innerHTML = `D = 0² &minus; 4(${formatClean(sol.a)})(${formatClean(sol.c)}) = <strong>${formatClean(sol.D)}</strong>`;
+          step3Sub.innerHTML = `x² = ${formatClean(-sol.c / sol.a)} &rArr; x = &plusmn;&radic;${formatClean(-sol.c / sol.a)} = <strong>&plusmn;${formatClean(sol.validRoot)}</strong>`;
+
+          validVal.textContent = `x = ${formatClean(sol.validRoot)} km/h`;
+          validReason.textContent = `Positive stream speed less than boat speed (0 < x < ${boatSpeed}).`;
+
+          rejVal.textContent = `x = ${formatClean(sol.rejectedRoot)} km/h`;
+          rejReason.textContent = `Speed of the river stream cannot be negative.`;
+
+          insightBox.innerHTML = `<strong>Trip Time Breakdown:</strong> Upstream speed = <span class="font-mono font-bold">${formatClean(boatSpeed - sol.validRoot)} km/h</span> (<span class="font-mono font-bold">${formatClean(sol.tUp)} hrs</span>) + Downstream speed = <span class="font-mono font-bold">${formatClean(boatSpeed + sol.validRoot)} km/h</span> (<span class="font-mono font-bold">${formatClean(sol.tDown)} hrs</span>) = <span class="font-mono font-bold">${T} hrs</span>.`;
+        } else {
+          discBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+          discBadge.textContent = `D < 0 (No Real Solution!)`;
+          step2Disc.innerHTML = `D = 0² &minus; 4(${formatClean(sol.a)})(${formatClean(sol.c)}) = <strong class="text-rose-700">${formatClean(sol.D)} &lt; 0</strong>`;
+          step3Sub.innerHTML = `No real roots because D &lt; 0 (round-trip time T is too short for distance ${dist} km).`;
+
+          validVal.textContent = `No Real Speed`;
+          validReason.textContent = `Increase Total Time (T) above ${(2 * dist / boatSpeed).toFixed(2)} hrs.`;
+
+          rejVal.textContent = `Imaginary Roots`;
+          rejReason.textContent = `Boat cannot complete the round trip in ${T} hrs.`;
+
+          insightBox.innerHTML = `<strong>Classroom Discriminant Lesson (<span class="font-mono">D &lt; 0</span>):</strong> Even in still water (<span class="font-mono">x = 0</span>), travelling <span class="font-mono">${2 * dist} km</span> at <span class="font-mono">${boatSpeed} km/h</span> requires <span class="font-mono font-bold">${(2 * dist / boatSpeed).toFixed(2)} hrs</span>. Setting <span class="font-mono">T = ${T} hrs</span> is physically impossible, which algebraically produces <span class="font-mono font-bold text-rose-700">D &lt; 0</span>!`;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. INTERACTIVE HTML5 CANVAS RENDERING FOR ALL 3 SCENARIOS
+    // -------------------------------------------------------------------------
+    function drawCanvas() {
+      const canvas = document.getElementById('sim-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.scenario === 'projectile') {
+        drawProjectileCanvas(ctx, W, H);
+      } else if (state.scenario === 'garden') {
+        drawGardenCanvas(ctx, W, H);
+      } else if (state.scenario === 'boat') {
+        drawBoatCanvas(ctx, W, H);
+      }
+    }
+
+    // --- CANVAS 1: PROJECTILE PARABOLA (h vs t) ---
+    function drawProjectileCanvas(ctx, W, H) {
+      const { h0, v0, g } = state.projectile;
+      const sol = solveProjectile();
+
+      const curT = state.simTime;
+      const curH = Math.max(0, h0 + v0 * curT - 0.5 * g * curT * curT);
+      document.getElementById('canvas-live-readout').textContent = `h(${curT.toFixed(2)}s) = ${curH.toFixed(1)} m`;
+
+      const padLeft = 46;
+      const padRight = 24;
+      const padTop = 26;
+      const padBottom = 36;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
+
+      // X-range includes negative root slightly so students see the ghosted parabola!
+      const minT = state.hideSolution ? -0.5 : Math.min(-1.2, sol.rejectedRoot - 0.4);
+      const maxT = Math.max(sol.validRoot + 0.8, 4);
+      const maxY = Math.max(sol.maxH * 1.18, 25);
+
+      const toX = (t) => padLeft + ((t - minT) / (maxT - minT)) * plotW;
+      const toY = (h) => padTop + plotH - (h / maxY) * plotH;
+
+      const zeroX = toX(0);
+      const groundY = toY(0);
+
+      // Shaded "Past (t < 0)" invalid region
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.06)';
+      ctx.fillRect(padLeft, padTop, zeroX - padLeft, plotH);
+
+      // Grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const yVal = (maxY * i) / 4;
+        const y = toY(yVal);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(Math.round(yVal) + 'm', padLeft - 6, y + 3);
+      }
+
+      // Ground line (h = 0) & Vertical t = 0 axis
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, groundY);
+      ctx.lineTo(padLeft + plotW, groundY);
+      ctx.moveTo(zeroX, padTop);
+      ctx.lineTo(zeroX, groundY);
+      ctx.stroke();
+
+      // Ghosted negative-time parabola (t < 0)
+      if (!state.hideSolution && sol.rejectedRoot < 0) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let t = sol.rejectedRoot; t <= 0; t += 0.05) {
+          const h = h0 + v0 * t - 0.5 * g * t * t;
+          const cx = toX(t);
+          const cy = toY(Math.max(0, h));
+          if (t === sol.rejectedRoot) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.lineTo(zeroX, toY(h0));
+        ctx.stroke();
+        ctx.restore();
+
+        // Rejected root marker
+        const rx = toX(sol.rejectedRoot);
+        ctx.beginPath();
+        ctx.arc(rx, groundY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#e11d48';
+        ctx.fill();
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`t=${sol.rejectedRoot.toFixed(1)}s`, rx, groundY + 15);
+      }
+
+      // Solid physical trajectory (0 <= t <= validRoot)
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const t = (sol.validRoot * i) / steps;
+        const h = Math.max(0, h0 + v0 * t - 0.5 * g * t * t);
+        const cx = toX(t);
+        const cy = toY(h);
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+
+      // Launch platform tower at t = 0
+      if (h0 > 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(zeroX - 8, toY(h0), 8, groundY - toY(h0));
+      }
+
+      // Vertex (Max Height) Marker
+      if (!state.hideSolution && sol.vertexT > 0) {
+        const vx = toX(sol.vertexT);
+        const vy = toY(sol.maxH);
+        ctx.beginPath();
+        ctx.arc(vx, vy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#7c3aed';
+        ctx.fill();
+        ctx.fillStyle = '#6d28d9';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Peak: ${sol.maxH.toFixed(1)}m`, vx, vy - 8);
+      }
+
+      // Valid Positive Root Marker
+      if (!state.hideSolution) {
+        const lx = toX(sol.validRoot);
+        ctx.beginPath();
+        ctx.arc(lx, groundY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#059669';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#047857';
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`t=${sol.validRoot.toFixed(2)}s`, lx, groundY + 16);
+      }
+
+      // Animated Ball at current simTime
+      const ballX = toX(curT);
+      const ballY = toY(curH);
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Time t (s) →', padLeft + plotW, H - 6);
+    }
+
+    // --- CANVAS 2: RECTANGULAR GARDEN & UNIFORM PATHWAY BLUEPRINT ---
+    function drawGardenCanvas(ctx, W, H) {
+      const { L, W: widthW, pathArea } = state.garden;
+      const sol = solveGarden();
+      // If quiz mode is active, display a visual preview width of 2m without giving away exact solved x
+      const displayX = state.hideSolution ? 2.2 : sol.validRoot;
+
+      document.getElementById('canvas-live-readout').textContent = state.hideSolution
+        ? `Path Area = ${pathArea} m²`
+        : `Solved Width x = ${formatClean(sol.validRoot)} m`;
+
+      const outerL = L + 2 * displayX;
+      const outerW = widthW + 2 * displayX;
+
+      const pad = 38;
+      const availW = W - 2 * pad;
+      const availH = H - 2 * pad;
+      const scale = Math.min(availW / outerL, availH / outerW);
+
+      const drawOuterW = outerL * scale;
+      const drawOuterH = outerW * scale;
+      const startX = (W - drawOuterW) / 2;
+      const startY = (H - drawOuterH) / 2;
+
+      const pxX = displayX * scale;
+      const innerX = startX + pxX;
+      const innerY = startY + pxX;
+      const innerW = L * scale;
+      const innerH = widthW * scale;
+
+      // 1. Draw 4 Corner Squares (4x^2) in Amber/Orange
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.2;
+      const corners = [
+        [startX, startY],
+        [innerX + innerW, startY],
+        [startX, innerY + innerH],
+        [innerX + innerW, innerY + innerH]
+      ];
+      corners.forEach(([cx, cy]) => {
+        ctx.fillRect(cx, cy, pxX, pxX);
+        ctx.strokeRect(cx, cy, pxX, pxX);
+      });
+
+      // 2. Draw 4 Side Strips (2Lx + 2Wx) in Sky Blue
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+      ctx.strokeStyle = '#2563eb';
+      // Top & Bottom strips (L * x)
+      ctx.fillRect(innerX, startY, innerW, pxX);
+      ctx.strokeRect(innerX, startY, innerW, pxX);
+      ctx.fillRect(innerX, innerY + innerH, innerW, pxX);
+      ctx.strokeRect(innerX, innerY + innerH, innerW, pxX);
+      // Left & Right strips (W * x)
+      ctx.fillRect(startX, innerY, pxX, innerH);
+      ctx.strokeRect(startX, innerY, pxX, innerH);
+      ctx.fillRect(innerX + innerW, innerY, pxX, innerH);
+      ctx.strokeRect(innerX + innerW, innerY, pxX, innerH);
+
+      // 3. Draw Inner Garden (L x W) in Emerald Green
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2;
+      ctx.fillRect(innerX, innerY, innerW, innerH);
+      ctx.strokeRect(innerX, innerY, innerW, innerH);
+
+      // Inner Garden Labels
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Garden: ${L}m × ${widthW}m`, innerX + innerW / 2, innerY + innerH / 2 - 4);
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.fillText(`Area = ${L * widthW} m²`, innerX + innerW / 2, innerY + innerH / 2 + 13);
+
+      // Corner x² Labels (if wide enough)
+      if (pxX >= 22) {
+        ctx.fillStyle = '#92400e';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.fillText('x²', startX + pxX / 2, startY + pxX / 2 + 3);
+        ctx.fillText('x²', innerX + innerW + pxX / 2, startY + pxX / 2 + 3);
+      }
+
+      // Top Dimension Arrow: L + 2x
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      const topLabel = state.hideSolution ? `Outer Length = ${L} + 2x` : `Outer Length = ${L} + 2(${formatClean(sol.validRoot)}) = ${formatClean(outerL)} m`;
+      ctx.fillText(topLabel, W / 2, startY - 12);
+
+      // Bottom Dimension Label: Path width x
+      const botLabel = state.hideSolution ? `Pathway Width = x` : `Pathway Width x = ${formatClean(sol.validRoot)} m (4 corners = 4x²)`;
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText(botLabel, W / 2, startY + drawOuterH + 20);
+    }
+
+    // --- CANVAS 3: BOAT UPSTREAM & DOWNSTREAM RIVER SIMULATION ---
+    function drawBoatCanvas(ctx, W, H) {
+      const { D: dist, b: boatSpeed, T } = state.boat;
+      const sol = solveBoat();
+
+      if (!sol.hasReal) {
+        document.getElementById('canvas-live-readout').textContent = 'Impossible Trip (D < 0)';
+        ctx.fillStyle = '#be123c';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Total time T = ${T} hrs is too short for ${2 * dist} km!`, W / 2, H / 2 - 8);
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(`Increase Total Time slider above ${(2 * dist / boatSpeed).toFixed(2)} hrs to form a valid stream.`, W / 2, H / 2 + 14);
+        return;
+      }
+
+      const xSpeed = sol.validRoot;
+      const curT = state.simTime;
+
+      // Determine boat position along river [0, 1] where 0 = Pier A, 1 = Pier B (distance D)
+      let progress = 0;
+      let legLabel = '';
+      if (curT <= sol.tUp) {
+        progress = sol.tUp > 0 ? curT / sol.tUp : 0;
+        legLabel = `Leg 1: Upstream (${formatClean(boatSpeed - xSpeed)} km/h)`;
+      } else {
+        const downElapsed = curT - sol.tUp;
+        progress = sol.tDown > 0 ? 1 - (downElapsed / sol.tDown) : 0;
+        legLabel = `Leg 2: Downstream (${formatClean(boatSpeed + xSpeed)} km/h)`;
+      }
+      progress = Math.max(0, Math.min(1, progress));
+
+      document.getElementById('canvas-live-readout').textContent = legLabel;
+
+      const padX = 48;
+      const riverY = 58;
+      const riverH = 84;
+      const riverW = W - 2 * padX;
+
+      // River Water Background
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(padX, riverY, riverW, riverH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // River Flow Arrows (Current flows Right -> Left so Upstream goes Left -> Right)
+      ctx.fillStyle = '#0284c7';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      const streamText = state.hideSolution ? '← River Current (speed = x km/h) ←' : `← River Current (x = ${formatClean(xSpeed)} km/h) ←`;
+      ctx.fillText(streamText, W / 2, riverY + 20);
+
+      // Pier A (Start/End) & Pier B (Turnaround at D km)
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('Pier A (0 km)', padX, riverY - 10);
+      ctx.textAlign = 'right';
+      ctx.fillText(`Pier B (${dist} km)`, padX + riverW, riverY - 10);
+
+      // Boat Icon Position
+      const boatX = padX + 20 + progress * (riverW - 40);
+      const boatY = riverY + riverH / 2 + 10;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(boatX - 18, boatY);
+      ctx.lineTo(boatX + 18, boatY);
+      ctx.lineTo(boatX + 11, boatY + 12);
+      ctx.lineTo(boatX - 11, boatY + 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Boat Cabin
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(boatX - 7, boatY - 8, 14, 8);
+
+      // Time Breakdown Bar Chart below the river
+      const barY = riverY + riverH + 36;
+      const barH = 26;
+      const upRatio = sol.tUp / T;
+      const upW = riverW * upRatio;
+      const downW = riverW - upW;
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Round-Trip Time Split (Total T = ${T} hrs):`, padX, barY - 8);
+
+      // Upstream Time Block
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(padX, barY, upW, barH);
+      // Downstream Time Block
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(padX + upW, barY, downW, barH);
+
+      // Time Block Labels
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      if (!state.hideSolution) {
+        if (upW > 65) ctx.fillText(`Up: ${sol.tUp.toFixed(2)}h`, padX + upW / 2, barY + 17);
+        if (downW > 65) ctx.fillText(`Down: ${sol.tDown.toFixed(2)}h`, padX + upW + downW / 2, barY + 17);
+      } else {
+        ctx.fillText('t_up + t_down = T', padX + riverW / 2, barY + 17);
+      }
+
+      // Scrubbed time cursor on time bar
+      const cursorX = padX + (curT / T) * riverW;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cursorX, barY - 4);
+      ctx.lineTo(cursorX, barY + barH + 4);
+      ctx.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. WINDOW RESIZE & INITIALIZATION
+    // -------------------------------------------------------------------------
+    window.addEventListener('resize', drawCanvas);
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
